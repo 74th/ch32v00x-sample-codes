@@ -35,6 +35,14 @@ int main()
 	if (ssd1306_i2c_init())
 		while (1)
 			;
+#if defined(CH32V005)
+	/* The helper configures PC1/PC2, which CH32V005D6U6 does not have. Move I2C1 to SDA=PD0 / SCL=PD1 (I2C_RM=001; PD1 is
+	 * shared with SWIO). The helper's init sends nothing on the bus, so this is done before the first transfer. */
+	RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_AFIO;
+	AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_I2C1_RM) | AFIO_PCFR1_I2C1_RM_0;
+	funPinMode(PD0, GPIO_CFGLR_OUT_10Mhz_AF_OD);
+	funPinMode(PD1, GPIO_CFGLR_OUT_10Mhz_AF_OD);
+#endif
 #ifndef SSD1306_KEEP_HELPER_CLOCK
 	i2c_use_100khz();
 #endif

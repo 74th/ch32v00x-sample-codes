@@ -24,6 +24,8 @@ HIL 設定との照合用（`ch32hil/wiring.py` が読む形式）:
 | `ADC_A0` | PA2 (2) | GP13 (17) | 10 kΩ、1 µF から GND |
 | `UART_TX` | PD0 (3) | GP9 (12) | 1 kΩ（UART モード。DUT TX → Pico） |
 | `UART_RX` | PD1 (10) | GP8 (11) | 1 kΩ（UART モード。PD1 は SWIO と共用。Pico → DUT RX） |
+| `I2C_SDA` | PD0 (3) | GP10 (14) | 220 Ω、DUT VDD へ 4.7 kΩ pull-up（I2C モード。UART モードの `UART_TX` と同じ端子） |
+| `I2C_SCL` | PD1 (10) | GP11 (15) | 220 Ω、DUT VDD へ 4.7 kΩ pull-up（I2C モード。PD1 は SWIO と共用） |
 | `PWM_CH1` | PC3 (6) | GP14 (19) | 1 kΩ |
 | `PWM_CH4` | PC4 (7) | GP15 (20) | 1 kΩ |
 

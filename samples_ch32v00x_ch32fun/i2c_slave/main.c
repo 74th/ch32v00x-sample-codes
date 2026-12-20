@@ -15,8 +15,16 @@ int main(void)
     SystemInit();
     RCC->APB2PCENR |= RCC_APB2Periph_GPIOC;
     RCC->APB1PCENR |= RCC_APB1Periph_I2C1;
+#if defined(CH32V005)
+    /* CH32V005D6U6 has no PC1/PC2: I2C_RM=001 = SDA PD0 / SCL PD1 (PD1 shared with SWIO) */
+    RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_AFIO;
+    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_I2C1_RM) | AFIO_PCFR1_I2C1_RM_0;
+    GPIOD->CFGLR &= ~((0xf << (4 * 0)) | (0xf << (4 * 1)));
+    GPIOD->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 0)) | ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 1));
+#else
     GPIOC->CFGLR &= ~((0xf << (4 * 1)) | (0xf << (4 * 2)));
     GPIOC->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 1)) | ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 2));
+#endif
     I2C1->CTLR2 = FUNCONF_SYSTEM_CORE_CLOCK / 1000000;
     I2C1->CKCFGR = FUNCONF_SYSTEM_CORE_CLOCK / (2 * 100000);
     I2C1->OADDR1 = 0x42 << 1;

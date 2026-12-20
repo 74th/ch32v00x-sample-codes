@@ -47,21 +47,21 @@
       "sample": "i2c_master",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "i2c",
-      "state": "not-ported",
+      "state": "build-only",
       "requires": [
         "i2c-slave"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で試験中（I2C は PD0/PD1、I2C_RM=001）。結果が出るまで build-only。"
     },
     {
       "sample": "i2c_slave",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "i2c",
-      "state": "not-ported",
+      "state": "build-only",
       "requires": [
         "i2c-master"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で試験中（I2C は PD0/PD1、I2C_RM=001）。結果が出るまで build-only。"
     },
     {
       "sample": "spi_master",
@@ -141,7 +141,7 @@
       "sample": "i2c_slave_helper",
       "class": "helper-verification",
       "peripheral": "i2c",
-      "state": "not-ported",
+      "state": "build-only",
       "helpers": [
         "examples/i2c_slave/i2c_slave.h"
       ],
@@ -149,13 +149,13 @@
         "i2c-master"
       ],
       "criteria": "Pico I2C_MASTER: ACK at 0x42 / NACK at 0x43, register write and read-back, write/read callback counts and reg/length via observation registers, PC0 high on expected write callback",
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で試験中（I2C は PD0/PD1、I2C_RM=001）。結果が出るまで build-only。"
     },
     {
       "sample": "ssd1306_i2c",
       "class": "helper-verification",
       "peripheral": "i2c",
-      "state": "not-ported",
+      "state": "build-only",
       "helpers": [
         "extralibs/ssd1306_i2c.h",
         "extralibs/ssd1306.h"
@@ -164,7 +164,7 @@
         "ssd1306-emulation"
       ],
       "criteria": "Pico-reconstructed 128x64 frame buffer CRC equals host-generated expected CRC (100 kHz primary; 1 MHz helper default recorded separately). Real OLED display not verified",
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で試験中（I2C は PD0/PD1、I2C_RM=001）。結果が出るまで build-only。"
     },
     {
       "sample": "ws2812_spi",

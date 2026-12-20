@@ -6,7 +6,8 @@
  *   GPIO_Speed_2MHz (=2) would only set a reserved bit and leave the pin an input. Use 10MHz.
  *
  * Standard-ch32fun test sample (no extralibs). Related book-code intent: i2c_master-register (CC0-1.0).
- * Contract: I2C1 master 100 kHz on PC2(SCL)/PC1(SDA), external pull-ups required.
+ * Contract: I2C1 master 100 kHz on PC2(SCL)/PC1(SDA), external pull-ups required. CH32V005D6U6 (QFN12) has no PC1/PC2:
+ * it uses I2C_RM=001 = PD0(SDA)/PD1(SCL) (RM V1.6 Table 7-13-1); PD1 is shared with SWIO, SWCFG stays at its reset value.
  * Every 500 ms: write {0x55,0xAA} to address 0x42, then read 2 bytes. PC0 is high only if the read was {0x12,0x34}. */
 #include "ch32fun.h"
 
@@ -54,8 +55,15 @@ int main(void)
     SystemInit();
     RCC->APB2PCENR |= RCC_APB2Periph_GPIOC;
     RCC->APB1PCENR |= RCC_APB1Periph_I2C1;
+#if defined(CH32V005)
+    RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_AFIO;
+    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_I2C1_RM) | AFIO_PCFR1_I2C1_RM_0; /* 001: SDA=PD0 SCL=PD1 */
+    GPIOD->CFGLR &= ~((0xf << (4 * 0)) | (0xf << (4 * 1)));
+    GPIOD->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 0)) | ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 1));
+#else
     GPIOC->CFGLR &= ~((0xf << (4 * 1)) | (0xf << (4 * 2)));
     GPIOC->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 1)) | ((GPIO_Speed_10MHz | GPIO_CNF_OUT_OD_AF) << (4 * 2));
+#endif
     I2C1->CTLR2 = FUNCONF_SYSTEM_CORE_CLOCK / 1000000;
     I2C1->CKCFGR = FUNCONF_SYSTEM_CORE_CLOCK / (2 * 100000);
     I2C1->CTLR1 = I2C_CTLR1_PE;

@@ -47,3 +47,11 @@ VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)
 - **tim3・tkey**: V005 に機能がないため excluded。
 - 3 本まとめて `uv run pytest --hil --hil-device ch32v005 tests/hil/test_pwm.py tests/hil/test_v006_only_ch32fun.py` は 4 passed、2 skipped（tim3・tkey）。
 - 診断用にサンプルを一時的に書き換えて実行したが、元に戻した（`git diff` で意図した V005 分岐のみ）。
+
+## 追記: I2C モードの初回試行（2026-12-20 15:02 JST 実行、失敗）
+
+ユーザー申告で、UART の 2 本を外し、PD0(3)=SDA→GP10（220 Ω）、PD1(10)=SCL→GP11（220 Ω）に差し替えた。4.7 kΩ のプルアップを付けたかどうかは未確認。I2C サンプル（i2c_master・i2c_slave・i2c_slave_helper・ssd1306_i2c）に V005 の分岐（I2C_RM=001）を追加し build は成功（968/792/1488/5472 B）。
+
+`uv run pytest --hil --hil-device ch32v005 --hil-config hil/configs/ch32v005_i2c.json tests/hil/test_i2c.py tests/hil/test_extralibs.py -k "not ws2812"` は 4 failed、1 passed、1 xfailed。失敗は `I2C bus_conflict`（アイドル SDA が Low または arbitration 不一致）と、スレーブの `TIMEOUT`、SSD1306 の frames=0。
+
+切り分け（blink を書いた状態、`GPIO_SAMPLE` 20 点）: GP10(SDA/PD0)=すべて 0、GP11(SCL/PD1)=すべて 1、未接続の GP9・GP8=すべて 0。SDA が Low のままなのでプルアップの欠落または PD0 が Low に引かれている可能性がある。SCL が High なのは、プルアップのほか LinkE の SWIO の駆動でも説明できる。原因は未確定で、ユーザーに配線の確認を依頼する。

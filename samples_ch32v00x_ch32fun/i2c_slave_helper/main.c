@@ -50,8 +50,16 @@ int main()
 
 	funPinMode(PC0, GPIO_CFGLR_OUT_10Mhz_PP);
 	funDigitalWrite(PC0, FUN_LOW);
+#if defined(CH32V005)
+	/* CH32V005D6U6 has no PC1/PC2: I2C_RM=001 puts SDA on PD0 and SCL on PD1 (PD1 shared with SWIO). */
+	RCC->APB2PCENR |= RCC_APB2Periph_AFIO;
+	AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_I2C1_RM) | AFIO_PCFR1_I2C1_RM_0;
+	funPinMode(PD0, GPIO_CFGLR_OUT_10Mhz_AF_OD); // SDA
+	funPinMode(PD1, GPIO_CFGLR_OUT_10Mhz_AF_OD); // SCL
+#else
 	funPinMode(PC1, GPIO_CFGLR_OUT_10Mhz_AF_OD); // SDA
 	funPinMode(PC2, GPIO_CFGLR_OUT_10Mhz_AF_OD); // SCL
+#endif
 
 	for (int i = 0x20; i < 0x30; i++)
 		i2c_registers[i] = 0x10 * i;

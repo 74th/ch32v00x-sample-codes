@@ -46,6 +46,10 @@ def main():
         doc = (ROOT / doc_path).read_text()
         errors.extend(f'{device.name}: {error}' for error in
                       problems(load(ROOT / device.default_config, device.name), doc))
+    # alternate wiring modes that reuse DUT pins (checked against the same document)
+    for name, path in (('ch32v005', 'hil/configs/ch32v005_i2c.json'),):
+        doc = (ROOT / 'hardware/ch32v005-reproduction.md').read_text()
+        errors.extend(f'{name} ({path}): {error}' for error in problems(load(ROOT / path, name), doc))
     if errors:
         for error in errors:
             print(error)
