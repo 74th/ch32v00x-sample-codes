@@ -23,3 +23,12 @@ adc を一時的に build-only にして `tests/hil/test_adc.py` を実行。bui
 ## 未確認
 
 VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)、SPI・UART・I2C は未試験。実行後の DUT は blink_and_read を書き込んだ状態。
+
+## 追記: PD1 の転用と再書き込み、watchdog・sleep（2026-12-20 11:59〜12:00 JST）
+
+- **ユーザー指示**: PD1 を使う検証も試す。WCH-LinkE の電源断を伴う書き込みも使えるはず。AFIO 以外のペリフェラルをなるべく試す（「AF 以外」は AFIO 自体を試験対象にしない意味と解釈。要確認）。
+- **資料（RM V1.6 `AFIO_PCFR1.SWCFG`）**: リセット後は常に SDI 有効で、SWCFG=100 を書いたときだけ PD1 が GPIO になる。リセット値 0 のままなら、アプリが PD1 を周辺機能に使っても SDI は残る見込み。
+- **minichlink の機能（ソース確認、未実行）**: `-t`（3.3 V 停止）、`-3`（3.3 V 再開）、`-u`（電源断による全消去、unbrick）、`-a`（Halt して Reset）。
+- **実測**: uart サンプルを V005 用に変更（USART1_RM=0010、TX=PD0、RX=PD1、PD1 は浮動入力、SWCFG は触らない）して書き込み、直後に通常の `minichlink` で識別・再書き込みができた（`FLASH OK, READBACK MATCHED`）。このとき PD1 は LinkE の SWIO にのみ接続し、Pico へは未接続。PD1 を出力に使う場合（I2C SCL の開ドレイン等）と電源断を伴う手順は未試験。
+- **watchdog・sleep_wake**: 追加配線なし（PC0 のみ）で `tests/hil/test_watchdog.py` が 2 passed（IWDG 3+6 パルス、sleep の PC0 周期）。マトリクスを hil-verified に更新。
+- **uart・adc**: ソースに V005 の分岐を追加し build 成功（FLASH 708 B / 836 B）。Pico への配線が未追加のため実機観測は未実施。

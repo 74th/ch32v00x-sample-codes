@@ -6,7 +6,8 @@
  *   GPIO_Speed_2MHz (=2) would only set a reserved bit and leave the pin an input. Use 10MHz.
  *
  * Standard-ch32fun test sample (no extralibs). Related book-code intent: uart-register (CC0-1.0).
- * Contract: USART1 115200 8N1 on PD5(TX)/PD6(RX), no remap. Sends "HELLO\n" once at start, then echoes. */
+ * Contract: USART1 115200 8N1 on PD5(TX)/PD6(RX), no remap. CH32V005D6U6 (QFN12) has no PD5/PD6: it uses
+ * USART1_RM=0010 = PD0(TX)/PD1(RX) (RM V1.6 Table 7-10). PD1 is shared with SWIO; SWCFG is left at its reset value so SDI stays enabled. Sends "HELLO\n" once at start, then echoes. */
 #include "ch32fun.h"
 
 static void put(uint8_t c)
@@ -18,9 +19,16 @@ static void put(uint8_t c)
 int main(void)
 {
     SystemInit();
+#if defined(CH32V005)
+    enum { TX_PIN = 0, RX_PIN = 1 };
+    RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_USART1 | RCC_APB2Periph_AFIO;
+    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_USART1_RM) | AFIO_PCFR1_USART1_RM_1; /* 0010: TX=PD0 RX=PD1 */
+#else
+    enum { TX_PIN = 5, RX_PIN = 6 };
     RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_USART1;
-    GPIOD->CFGLR &= ~((0xf << (4 * 5)) | (0xf << (4 * 6)));
-    GPIOD->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 5)) | ((GPIO_Speed_In | GPIO_CNF_IN_FLOATING) << (4 * 6));
+#endif
+    GPIOD->CFGLR &= ~((0xf << (4 * TX_PIN)) | (0xf << (4 * RX_PIN)));
+    GPIOD->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * TX_PIN)) | ((GPIO_Speed_In | GPIO_CNF_IN_FLOATING) << (4 * RX_PIN));
     USART1->CTLR1 = USART_WordLength_8b | USART_Parity_No | USART_Mode_Tx | USART_Mode_Rx;
     USART1->CTLR2 = USART_StopBits_1;
     USART1->CTLR3 = USART_HardwareFlowControl_None;

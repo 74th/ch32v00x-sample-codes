@@ -94,21 +94,33 @@
       "sample": "watchdog",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "watchdog",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "sequence-observe"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 機能観測に成功。詳細と未確認事項は証跡を参照。",
+      "hil_tests": [
+        "tests/hil/test_watchdog.py::test_watchdog_reset"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
     },
     {
       "sample": "sleep_wake",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "sleep",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "gpio-sample"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 機能観測に成功。詳細と未確認事項は証跡を参照。",
+      "hil_tests": [
+        "tests/hil/test_watchdog.py::test_sleep_wake"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
     },
     {
       "sample": "i2c_slave_helper",
