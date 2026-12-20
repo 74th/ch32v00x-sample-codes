@@ -31,11 +31,17 @@
       "sample": "uart",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "uart",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "uart"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 機能観測に成功（USART1_RM=0010、TX=PD0、RX=PD1）。詳細と未確認事項は証跡を参照。",
+      "hil_tests": [
+        "tests/hil/test_uart.py::test_uart_echo"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
     },
     {
       "sample": "i2c_master",
@@ -81,13 +87,16 @@
       "sample": "adc",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "adc",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "adc-stimulus"
       ],
-      "note": "CH32V005D6U6 で試行し measure が TIMEOUT。サンプルは結果を USART1 TX=PD5 へ出すが D6U6 に PD5 がない。TX のみなら USART1_RM=0010 で PD0 に出せる見込み（資料のみ・未確認）。他型番の結果は転記しない。",
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 機能観測に成功（USART1_RM=0010、TX=PD0、RX=PD1）。詳細と未確認事項は証跡を参照。",
       "evidence": [
         "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ],
+      "hil_tests": [
+        "tests/hil/test_adc.py::test_adc_functional"
       ]
     },
     {
@@ -168,10 +177,16 @@
     {
       "class": "additional-not-in-book",
       "peripheral": "wwdg",
-      "state": "not-ported",
+      "state": "hil-verified",
       "sample": "wwdg",
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。",
-      "criteria": "UART(PD5, 115200): 起動時 cause=<要因>。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）"
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 機能観測に成功（USART1_RM=0010、TX=PD0、RX=PD1）。詳細と未確認事項は証跡を参照。",
+      "criteria": "UART(PD5, 115200): 起動時 cause=<要因>。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）",
+      "hil_tests": [
+        "tests/hil/test_wwdg.py::test_wwdg"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
     }
   ]
 }

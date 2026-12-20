@@ -41,9 +41,16 @@ static void puts_raw(const char *s)
 int main(void)
 {
     SystemInit();
+#if defined(CH32V005)
+    enum { TX_PIN = 0 }; /* CH32V005D6U6 has no PD5: USART1_RM=0010 puts TX on PD0 */
+    RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_USART1 | RCC_APB2Periph_AFIO;
+    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_USART1_RM) | AFIO_PCFR1_USART1_RM_1;
+#else
+    enum { TX_PIN = 5 };
     RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_USART1;
-    GPIOD->CFGLR &= ~(0xf << (4 * 5));
-    GPIOD->CFGLR |= (GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 5);
+#endif
+    GPIOD->CFGLR &= ~(0xf << (4 * TX_PIN));
+    GPIOD->CFGLR |= (GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * TX_PIN);
     USART1->CTLR1 = USART_WordLength_8b | USART_Parity_No | USART_Mode_Tx;
     USART1->CTLR2 = USART_StopBits_1;
     USART1->CTLR3 = USART_HardwareFlowControl_None;

@@ -107,7 +107,7 @@ def validate(cfg: dict, device: str | None = None) -> dict:
             errors.append(f"pins.{net}: DUT physical pin mismatch")
         if m.get("pico_physical") != PICO_PHYSICAL.get(pin):
             errors.append(f"pins.{net}: Pico physical pin mismatch")
-        if m["dut"] == "PD1":
+        if m["dut"] == "PD1" and m.get("shares_swio") is not True:  # explicit opt-in: the pin is also the programmer's SWIO
             errors.append(f"pins.{net}: PD1 is reserved for SWIO")
         if m["dut"] in seen_dut:
             errors.append(f"DUT pin {m['dut']} used by {seen_dut[m['dut']]} and {net}")

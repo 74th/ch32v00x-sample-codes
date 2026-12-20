@@ -57,6 +57,25 @@
       "direction": "dut_to_pico",
       "series_ohm": 1000,
       "kind": "digital"
+    },
+    "UART_TX": {
+      "dut": "PD0",
+      "dut_physical": 3,
+      "pico_gpio": 9,
+      "pico_physical": 12,
+      "direction": "dut_to_pico",
+      "series_ohm": 1000,
+      "kind": "digital"
+    },
+    "UART_RX": {
+      "dut": "PD1",
+      "dut_physical": 10,
+      "pico_gpio": 8,
+      "pico_physical": 11,
+      "direction": "pico_to_dut",
+      "series_ohm": 1000,
+      "kind": "digital",
+      "shares_swio": true
     }
   },
   "voltage": {

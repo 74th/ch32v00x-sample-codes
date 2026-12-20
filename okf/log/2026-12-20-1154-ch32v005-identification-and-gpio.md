@@ -32,3 +32,9 @@ VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)
 - **実測**: uart サンプルを V005 用に変更（USART1_RM=0010、TX=PD0、RX=PD1、PD1 は浮動入力、SWCFG は触らない）して書き込み、直後に通常の `minichlink` で識別・再書き込みができた（`FLASH OK, READBACK MATCHED`）。このとき PD1 は LinkE の SWIO にのみ接続し、Pico へは未接続。PD1 を出力に使う場合（I2C SCL の開ドレイン等）と電源断を伴う手順は未試験。
 - **watchdog・sleep_wake**: 追加配線なし（PC0 のみ）で `tests/hil/test_watchdog.py` が 2 passed（IWDG 3+6 パルス、sleep の PC0 周期）。マトリクスを hil-verified に更新。
 - **uart・adc**: ソースに V005 の分岐を追加し build 成功（FLASH 708 B / 836 B）。Pico への配線が未追加のため実機観測は未実施。
+
+## 追記: UART モード配線での uart・adc・wwdg（2026-12-20 14:18 JST 実行）
+
+ユーザー申告で PD0(3)→1 kΩ→GP9、PD1(10)←1 kΩ←GP8 を追加（PD1 は LinkE の SWIO にも接続したまま）。HIL 設定は `PD1` を既定で SWIO 予約として拒否していたため、`shares_swio: true` を明示した場合だけ許可する形に変更。wwdg サンプルに V005 分岐（TX=PD0）を追加。ホストの単体テストは 416 passed。
+
+`uv run pytest --hil --hil-device ch32v005 -q -s tests/hil/test_uart.py tests/hil/test_adc.py tests/hil/test_wwdg.py` は **5 passed**（uart エコー、adc、wwdg 3 モード）。各試験は build・flash・全量 readback を経ており、PD1 を USART1 RX に使い Pico と LinkE の両方が接続された状態で再書き込みが 3 回以上成功した（実測）。電源断を伴う手順（`-t`/`-3`）と、PD1 を出力に使う場合は未試験。
