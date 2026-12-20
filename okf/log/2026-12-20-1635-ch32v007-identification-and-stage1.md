@@ -18,3 +18,8 @@
 ## 未確認
 - USART2、TIM3、OPA、TKEY、I2C、SPI、WS2812、SSD1306、CMP は未実施。
 - PC5（RST 兼用）を SCK にしたときの再起動有無は未確認。
+
+## 追記: 第2段階（I2C・SPI・拡張ライブラリ、2026-12-20 16:38 JST 実行）
+- ユーザー申告で I2C（PC1/PC2 に pull-up）と SPI（PC5/PC6/PC7）を接続済み。`pytest --hil --hil-device ch32v007 tests/hil/test_i2c.py tests/hil/test_spi.py tests/hil/test_extralibs.py` は **7 passed、1 xfailed**。
+- 合格: i2c_slave、i2c_master（SCL 98.7 kHz、期待 100 kHz の窓内）、バスエラー観測、spi_master、i2c_slave_helper、ssd1306_i2c（100 kHz）、ws2812_spi。ssd1306 の 1 MHz は既存どおり参考の XFAIL。
+- PC5（RST 兼用）を SPI の SCK にしても、試験は通った。再起動で試験が失敗した形跡はなかったが、PC5 の RST 機能が既定でどう扱われるかを直接測ったものではない。
