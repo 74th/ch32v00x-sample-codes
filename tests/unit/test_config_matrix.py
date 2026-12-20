@@ -96,8 +96,8 @@ def test_shipped_matrix_states_are_backed_by_tests_and_logs():
 
 def test_every_hil_test_is_referenced_by_matrix():
     import re
-    # the CH32V003 baseline matrix, plus the additional-not-in-book rows (e.g. wwdg) that only the CH32V002/006 matrices carry
-    rows = matrix.load(ROOT / "hil/matrix.json") + [e for name in ("ch32v002", "ch32v006")
+    # the CH32V003 baseline matrix, plus the additional-not-in-book rows (e.g. wwdg) that only the CH32V002/006/007 matrices carry
+    rows = matrix.load(ROOT / "hil/matrix.json") + [e for name in ("ch32v002", "ch32v006", "ch32v007")
                                                      for e in matrix.additional_rows(matrix.load(ROOT / f"hil/matrix_{name}.json"))]
     referenced = {ref for e in rows for ref in e.get("hil_tests", []) + e.get("hil_tests_variants", [])}
     defined = {f"tests/hil/{p.name}::{name}"

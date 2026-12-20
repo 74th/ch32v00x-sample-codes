@@ -292,6 +292,21 @@
       "evidence": [
         "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
       ]
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "cmp",
+      "state": "hil-verified",
+      "sample": "cmp",
+      "note": "CH32V007K8U6 の CMP1（P=PD2、N=PD5、出力=PC0、ヒステリシス有効）。基準より低い入力で PC0 は Low のまま、高い入力で High パルス（約 1.996 s、PWM 保持 2.0 s と一致）を出すことを Pico のエッジ取り込みで確認した。PC0 は High パルスのあと放電中にチャタリングし、取り込み 4096 ワードがあふれる（原因未特定、記録のみで判定外）。CMP2 と TIM1 BKIN 経路は未実施。",
+      "criteria": "PA2 の RC 節点を PD2 に、PD5 を VDD/2 の分圧にして、Pico の PWM（duty 20 %・80 %）で入力が基準を跨ぐとき PC0 が Low のまま／High パルスを出す",
+      "hil_tests": [
+        "tests/hil/test_cmp.py::test_cmp1"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1721-ch32v007-cmp1.md"
+      ]
     }
   ]
 }
