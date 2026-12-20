@@ -141,6 +141,7 @@ CH32V002F4P6 と CH32V006F8P6 は、同じアプリケーションソース `sam
 | --- | --- | --- |
 | CH32V002F4P6 | 全必須 HIL 合格（機能確認のみ） | [hil/matrix_ch32v002.json](hil/matrix_ch32v002.json)、[再現手順](hardware/ch32v002-reproduction.md) |
 | CH32V004F6U1 | ch32fun 共通サンプルの機能観測に成功 | [マトリクス](hil/matrix_ch32v004.json)、[配線と再現手順](hardware/ch32v004-reproduction.md)、[実験ログ](okf/log/2026-12-20-1056-ch32v004-identification.md) |
+| CH32V005D6U6 | ch32fun の blink_and_read のみ機能観測に成功（他は未検証。QFN12 の端子制約あり） | [マトリクス](hil/matrix_ch32v005.json)、[配線案](hardware/ch32v005-reproduction.md)、[実験ログ](okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md) |
 | CH32V006F8P6 | 全必須 HIL 合格（機能確認のみ） | [hil/matrix_ch32v006.json](hil/matrix_ch32v006.json)、[再現手順](hardware/ch32v006-reproduction.md)、[実測ログ](okf/log/2026-11-08-1335-ch32v006-hil.md) |
 
 - CH32V004 の Arduino 1.0.7 と WCH SDK の結果は [Arduino マトリクス](hil/matrix_ch32v004_arduino.json)、[WCH SDK マトリクス](hil/matrix_ch32v004_wch.json)、[作業ログ](okf/log/2026-12-20-1120-ch32v004-arduino-wch.md) に記録する。

@@ -15,6 +15,16 @@ D6U6 の端子: 1=PA1、2=PA2、3=PD0、4=VDD、5=PC0、6=PC3、7=PC4、8=PC6、
 | GP14 | 1 kΩ | PC3 (6) | PWM（TIM1_CH3。V004 の PD2/CH1 の代替） |
 | GP15 | 1 kΩ | PC4 (7) | PWM（TIM1_CH4） |
 
+HIL 設定との照合用（`ch32hil/wiring.py` が読む形式）:
+
+| ネット | DUT QFN12 | Pico | 部品 |
+|---|---|---|---|
+| `BLINK` | PC0 (5) | GP5 (7) | 1 kΩ |
+| `ADC_A1_BUTTON` | PA1 (1) | GP12 (16) | 10 kΩ、1 µF から GND |
+| `ADC_A0` | PA2 (2) | GP13 (17) | 10 kΩ、1 µF から GND |
+| `PWM_CH1` | PC3 (6) | GP14 (19) | 1 kΩ |
+| `PWM_CH4` | PC4 (7) | GP15 (20) | 1 kΩ |
+
 追加部品: PA1 と PA2 を、それぞれ 1 µF を介して GND へ。LinkE は 3.3 V→VDD、GND→GND、SWIO→PD1 (10)。
 
 ## 通信系の見込み（資料のみ。第1段階では配線しない）

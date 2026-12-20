@@ -41,7 +41,8 @@ def main():
     from .devices import DEVICES
     errors = []
     for device in DEVICES.values():
-        doc_path = 'hardware/ch32v004-reproduction.md' if device.name == 'ch32v004' else 'hardware/wiring-proposal.md'
+        doc_path = {'ch32v004': 'hardware/ch32v004-reproduction.md',
+                    'ch32v005': 'hardware/ch32v005-reproduction.md'}.get(device.name, 'hardware/wiring-proposal.md')
         doc = (ROOT / doc_path).read_text()
         errors.extend(f'{device.name}: {error}' for error in
                       problems(load(ROOT / device.default_config, device.name), doc))

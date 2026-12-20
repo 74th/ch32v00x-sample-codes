@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-20
+* **Measurement**: [CH32V005D6U6 の識別・書き込み・GPIO 観測](log/2026-12-20-1154-ch32v005-identification-and-gpio.md)を記録した。識別値の上位型番は0x005、blink_and_readが合格、ADCはPD5不在でTIMEOUT。
 * **Sources**: [V004 配線表とデータシート V1.9 の照合](log/2026-12-20-1145-ch32v004-wiring-datasheet-check.md)。全項目一致、リマップ不要。
 * **Sources**: [V004/V007 データシートと RM V1.6 の OKF 化](log/2026-12-20-1138-v004-v005-v007-datasheet-extraction.md)を記録した。資料確認のみ。CMP に出力反転ビットが見当たらない点を記録。
 

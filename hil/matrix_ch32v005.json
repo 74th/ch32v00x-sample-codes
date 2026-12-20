@@ -1,0 +1,165 @@
+{
+  "device": "CH32V005D6U6",
+  "baseline": "hil/matrix.json",
+  "entries": [
+    {
+      "sample": "blink_and_read",
+      "class": "direct-port",
+      "peripheral": "gpio",
+      "state": "hil-verified",
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 機能観測に成功。詳細と未確認事項は証跡を参照。",
+      "hil_tests": [
+        "tests/hil/test_blink_and_read.py::test_blink_and_read",
+        "tests/hil/test_blink_and_read.py::test_intentional_mismatch_cleanup",
+        "tests/hil/test_blink_and_read.py::test_button_input"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
+    },
+    {
+      "sample": "gpio_input",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "gpio-input",
+      "state": "not-ported",
+      "requires": [
+        "gpio-drive"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "uart",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "uart",
+      "state": "not-ported",
+      "requires": [
+        "uart"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "i2c_master",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "requires": [
+        "i2c-slave"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "i2c_slave",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "requires": [
+        "i2c-master"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "spi_master",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "spi",
+      "state": "not-ported",
+      "requires": [
+        "spi-slave"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "timer_pwm",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "pwm",
+      "state": "not-ported",
+      "requires": [
+        "pulse-measure"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "adc",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "adc",
+      "state": "not-ported",
+      "requires": [
+        "adc-stimulus"
+      ],
+      "note": "CH32V005D6U6 で試行し measure が TIMEOUT。サンプルは結果を USART1 TX=PD5 へ出すが D6U6 に PD5 がない。TX のみなら USART1_RM=0010 で PD0 に出せる見込み（資料のみ・未確認）。他型番の結果は転記しない。",
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
+    },
+    {
+      "sample": "watchdog",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "watchdog",
+      "state": "not-ported",
+      "requires": [
+        "sequence-observe"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "sleep_wake",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "sleep",
+      "state": "not-ported",
+      "requires": [
+        "gpio-sample"
+      ],
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "i2c_slave_helper",
+      "class": "helper-verification",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "helpers": [
+        "examples/i2c_slave/i2c_slave.h"
+      ],
+      "requires": [
+        "i2c-master"
+      ],
+      "criteria": "Pico I2C_MASTER: ACK at 0x42 / NACK at 0x43, register write and read-back, write/read callback counts and reg/length via observation registers, PC0 high on expected write callback",
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "ssd1306_i2c",
+      "class": "helper-verification",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "helpers": [
+        "extralibs/ssd1306_i2c.h",
+        "extralibs/ssd1306.h"
+      ],
+      "requires": [
+        "ssd1306-emulation"
+      ],
+      "criteria": "Pico-reconstructed 128x64 frame buffer CRC equals host-generated expected CRC (100 kHz primary; 1 MHz helper default recorded separately). Real OLED display not verified",
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "ws2812_spi",
+      "class": "helper-verification",
+      "peripheral": "spi",
+      "state": "not-ported",
+      "helpers": [
+        "extralibs/ws2812b_dma_spi_led_driver.h"
+      ],
+      "requires": [
+        "ws2812-decode"
+      ],
+      "criteria": "Pico-decoded GRB bytes equal expected bytes with zero out-of-range pulses. Real LED emission and WS2812 timing compliance not verified",
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+    },
+    {
+      "class": "additional-not-in-book",
+      "peripheral": "wwdg",
+      "state": "not-ported",
+      "sample": "wwdg",
+      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。",
+      "criteria": "UART(PD5, 115200): 起動時 cause=<要因>。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）"
+    }
+  ]
+}
