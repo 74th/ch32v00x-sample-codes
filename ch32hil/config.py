@@ -101,7 +101,7 @@ def validate(cfg: dict, device: str | None = None) -> dict:
              not isinstance(m.get("capacitance_nf"), (int, float)) or isinstance(m.get("capacitance_nf"), bool) or
              not math.isfinite(m["capacitance_nf"]) or not 1 <= m["capacitance_nf"] <= 10000):
             errors.append(f"pins.{net}: ADC RC capacitance missing or unsafe")
-        if not isinstance(m.get("dut_physical"), int) or not 1 <= m["dut_physical"] <= 20 or not isinstance(m.get("pico_physical"), int) or not 1 <= m["pico_physical"] <= 40:
+        if not isinstance(m.get("dut_physical"), int) or not 1 <= m["dut_physical"] <= 32 or not isinstance(m.get("pico_physical"), int) or not 1 <= m["pico_physical"] <= 40:
             errors.append(f"pins.{net}: physical pin numbers required")
         if m.get("dut") not in physical or m.get("dut_physical") != physical.get(m.get("dut")):
             errors.append(f"pins.{net}: DUT physical pin mismatch")

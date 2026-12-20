@@ -29,7 +29,13 @@ _V004_QFN20 = {"PD7": 1, "PA1": 2, "PA2": 3, "PD0": 5, "PC0": 7,
 _V005_QFN12 = {"PA1": 1, "PA2": 2, "PD0": 3, "PC0": 5, "PC3": 6, "PC4": 7,
                "PC6": 8, "PC7": 9, "PD1": 10, "PD4": 11, "PD7": 12}
 
-# ch32fun application sources shared by CH32V002, CH32V004, CH32V005 and CH32V006 (formerly
+# CH32V007K8U6 QFN32, datasheet V1.8 table 2-1 (VSS = exposed pad 0, VDD = 17).
+_V007_QFN32 = {"PB3": 1, "PA5": 2, "PA6": 3, "PA7": 4, "PA0": 5, "PA1": 6, "PA2": 7, "PD0": 8, "PA3": 9,
+               "PB0": 10, "PB1": 11, "PB2": 12, "PC0": 13, "PC1": 14, "PC2": 15, "PC3": 16, "PC4": 18,
+               "PC5": 19, "PC6": 20, "PC7": 21, "PB4": 22, "PD1": 23, "PD2": 24, "PD3": 25, "PD4": 26,
+               "PD5": 27, "PD6": 28, "PB5": 29, "PB6": 30, "PD7": 31, "PA4": 32}
+
+# ch32fun application sources shared by CH32V002, CH32V004, CH32V005, CH32V006 and CH32V007 (formerly
 # samples_ch32v002_ch32fun/). Other devices need their own build and hardware evidence.
 FUN_SHARED_ROOT = "samples_ch32v00x_ch32fun"
 
@@ -103,6 +109,9 @@ DEVICES = {
     "ch32v005": Device("ch32v005", "CH32V005D6U6", "CH32V005", "CH32V005", 0x005, _V005_QFN12,
                        "hil/configs/ch32v005_gpio_blink.json", "hil/matrix_ch32v005.json",
                        fun_root=FUN_SHARED_ROOT, sdi_off_samples=("i2c_master", "ssd1306_i2c")),
+    "ch32v007": Device("ch32v007", "CH32V007K8U6", "CH32V007", "CH32V007", 0x007, _V007_QFN32,
+                       "hil/configs/ch32v007_gpio_blink.json", "hil/matrix_ch32v007.json",
+                       fun_root=FUN_SHARED_ROOT),
     # Physical pins follow the CH32V006F8P7 TSSOP20 definition (identical to F4P6); F8P6 itself is unverified.
     "ch32v006": Device("ch32v006", "CH32V006F8P6", "CH32V006", "CH32V006", 0x006, _TSSOP20,
                        "hil/configs/ch32v006_gpio_blink.json", "hil/matrix_ch32v006.json",

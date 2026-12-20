@@ -1,0 +1,190 @@
+{
+  "device": "CH32V007K8U6",
+  "baseline": "hil/matrix.json",
+  "entries": [
+    {
+      "sample": "blink_and_read",
+      "class": "direct-port",
+      "peripheral": "gpio",
+      "state": "build-only",
+      "note": "CH32V007K8U6 の GPIO 点滅・入力。実機の結果が出るまで build-only。"
+    },
+    {
+      "sample": "gpio_input",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "gpio-input",
+      "state": "excluded",
+      "requires": [
+        "gpio-drive"
+      ],
+      "note": "専用試験なし。GPIO 入力は blink_and_read の test_button_input で確認する。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "uart",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "uart",
+      "state": "not-ported",
+      "requires": [
+        "uart"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "i2c_master",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "requires": [
+        "i2c-slave"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "i2c_slave",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "requires": [
+        "i2c-master"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "spi_master",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "spi",
+      "state": "not-ported",
+      "requires": [
+        "spi-slave"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "timer_pwm",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "pwm",
+      "state": "not-ported",
+      "requires": [
+        "pulse-measure"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "adc",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "adc",
+      "state": "not-ported",
+      "requires": [
+        "adc-stimulus"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "watchdog",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "watchdog",
+      "state": "not-ported",
+      "requires": [
+        "sequence-observe"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "sleep_wake",
+      "class": "equivalent-standard-ch32fun",
+      "peripheral": "sleep",
+      "state": "not-ported",
+      "requires": [
+        "gpio-sample"
+      ],
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "i2c_slave_helper",
+      "class": "helper-verification",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "helpers": [
+        "examples/i2c_slave/i2c_slave.h"
+      ],
+      "requires": [
+        "i2c-master"
+      ],
+      "criteria": "Pico I2C_MASTER: ACK at 0x42 / NACK at 0x43, register write and read-back, write/read callback counts and reg/length via observation registers, PC0 high on expected write callback",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "ssd1306_i2c",
+      "class": "helper-verification",
+      "peripheral": "i2c",
+      "state": "not-ported",
+      "helpers": [
+        "extralibs/ssd1306_i2c.h",
+        "extralibs/ssd1306.h"
+      ],
+      "requires": [
+        "ssd1306-emulation"
+      ],
+      "criteria": "Pico-reconstructed 128x64 frame buffer CRC equals host-generated expected CRC (100 kHz primary; 1 MHz helper default recorded separately). Real OLED display not verified",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "sample": "ws2812_spi",
+      "class": "helper-verification",
+      "peripheral": "spi",
+      "state": "not-ported",
+      "helpers": [
+        "extralibs/ws2812b_dma_spi_led_driver.h"
+      ],
+      "requires": [
+        "ws2812-decode"
+      ],
+      "criteria": "Pico-decoded GRB bytes equal expected bytes with zero out-of-range pulses. Real LED emission and WS2812 timing compliance not verified",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+    },
+    {
+      "class": "additional-not-in-book",
+      "peripheral": "wwdg",
+      "state": "not-ported",
+      "sample": "wwdg",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
+      "criteria": "UART(PD5, 115200): 起動時 cause=<要因> と wait。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）"
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "usart2",
+      "state": "not-ported",
+      "sample": "usart2",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
+      "criteria": "PD2→GP14 の PIO UART 受信で、固定文字列 'usart2 0123456789' が 1.2 s で 2 回以上届く"
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "tim3",
+      "state": "not-ported",
+      "sample": "tim3",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
+      "criteria": "PC0→GP5 のエッジ計測で 500 Hz ±3 %、duty 50 %（TIM3のCC3 DMA要求でPC0を反転）"
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "opa",
+      "state": "not-ported",
+      "sample": "opa",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
+      "criteria": "PGA 4倍・8倍で、ADC（PD4=ch7 / PA2=ch0）の出力÷入力の比の中央値が利得の ±10 %"
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "tkey",
+      "state": "not-ported",
+      "sample": "tkey",
+      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
+      "criteria": "参考観測: PD4（未配線）とPA2（10 kΩ＋1 µF）のTKEY値を記録（値に合否は付けない）"
+    }
+  ]
+}

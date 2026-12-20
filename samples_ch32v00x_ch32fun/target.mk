@@ -1,9 +1,9 @@
-# Shared build settings for CH32V002 / CH32V004 / CH32V005 / CH32V006 ch32fun samples (same application sources, per-target outputs).
+# Shared build settings for CH32V002 / CH32V004 / CH32V005 / CH32V006 / CH32V007 ch32fun samples (same application sources, per-target outputs).
 # Include this BEFORE the sample's own EXTRA_CFLAGS and BEFORE $(CH32FUN)/ch32fun.mk. The pinned submodule is not modified.
 #   make build TARGET_MCU=CH32V006   -> build/ch32v006/main.{elf,bin,hex}, build/ch32v006/generated.ld
 # A direct make defaults to CH32V002; HIL and scripts/ch32fun.sh always pass TARGET_MCU explicitly.
 TARGET_MCU ?= CH32V002
-SUPPORTED_TARGET_MCUS := CH32V002 CH32V004 CH32V005 CH32V006
+SUPPORTED_TARGET_MCUS := CH32V002 CH32V004 CH32V005 CH32V006 CH32V007
 ifeq ($(filter $(TARGET_MCU),$(SUPPORTED_TARGET_MCUS)),)
 $(error TARGET_MCU=$(TARGET_MCU) is not supported here (use one of: $(SUPPORTED_TARGET_MCUS)))
 endif
