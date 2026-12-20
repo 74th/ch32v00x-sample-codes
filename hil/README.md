@@ -33,6 +33,17 @@ uv run pytest --hil --hil-device ch32v006 --hil-framework ch32fun -m 'hil and gp
 
 DUT は一度に一つだけ接続する。CH32V003 と CH32V002 の差し替えは自動化外の手作業で、電源断（WCH-LinkE の 3.3 V 出力停止を含む）、交換、電圧確認、`./scripts/ch32fun.sh flash <device>` による検出確認の順に行う。手順は [配線資料](../hardware/wiring.md) を参照する。
 
+### CH32V007
+
+`--hil-device ch32v007` は CH32V007K8U6 QFN32 の ch32fun 対象。配線案は [配線](../hardware/ch32v007-reproduction.md)、結果は [マトリクス](matrix_ch32v007.json) を参照する。端子は V006 と同じネット名で、DUT の端子番号だけ QFN32 に置き換えた。USART2・TIM3・OPA・TKEY は V006 と同じ設定のまま動く。**PC5 は RST を兼ねる**が、SPI の SCK に使った試験は通った。
+
+CMP の試験（`tests/hil/test_cmp.py`、`tests/hil/test_cmp_break.py`）は、通常の配線に次を足す。PA2 と PD2 を 1 本でつなぎ（Pico の GP13 の PWM が CMP1 の P 入力を作る）、PD5 を 10 kΩ で VDD と GND に分圧する（N 入力、約 VDD/2）。他の試験の前に外す。
+
+```sh
+./scripts/ch32fun.sh flash ch32v007
+uv run pytest --hil --hil-device ch32v007 tests/hil --ignore=tests/hil/arduino --ignore=tests/hil/wch
+```
+
 ### CH32V005
 
 `--hil-device ch32v005` は CH32V005D6U6 QFN12 の ch32fun 対象。配線案と端子の制約は [配線と制約](../hardware/ch32v005-reproduction.md)、結果は [マトリクス](matrix_ch32v005.json) を参照する。QFN12 には PD2/PD5/PD6/PC1/PC2/PC5 がなく、SPI（MISO+SCK）は不可、TIM3 と TouchKey は V005 に存在しない。UART は USART1_RM=0010（TX=PD0、RX=PD1）、I2C は I2C_RM=001（SDA=PD0、SCL=PD1）で、**PD1 は LinkE の SWIO と共用**。UART と I2C は同じ PD0/PD1 を使うため、配線を UART モード（`hil/configs/ch32v005_gpio_blink.json`）と I2C モード（`--hil-config hil/configs/ch32v005_i2c.json`）で電源を切って差し替える。

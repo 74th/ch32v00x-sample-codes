@@ -29,3 +29,7 @@
 - `pytest --hil --hil-device ch32v007 tests/hil/test_v006_only_ch32fun.py` は **5 passed**（test_tim3、test_usart2、test_opa[gain4]、test_opa[gain8]、test_tkey）。USART2 は PD2 に出ることが実測で確認できた。
 - TKEY は参考記録で、値による合否はない（合格は「サンプルが動作して値を記録できたこと」）。値の評価は未実施。
 - OPA は out/in の比で判定（電圧は校正していない）。
+
+## 追記: 統合確認（2026-12-20、`date` による時刻は記録していない）
+- `uv run pytest` は 419 passed、66 skipped（HIL 未選択）。`./scripts/ch32fun.sh build` を 002→004→005→006→007→002 の順に clean なしで実行して成功、003 も成功。
+- proposal・tasks・spec の「CMP の出力反転」を、資料に極性ビットがないことに合わせて「入力が基準を跨ぐのに応じた出力の遷移」に修正（ユーザーの了承済み）。

@@ -21,5 +21,7 @@ generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20 }
 - 「ボードの型式」「実配線」は本ページの範囲外。資料確認のみ。
 
 [^v004]: ch32v004-datasheet、PDF p.2、p.15。
+- CH32V007K8U6（QFN32）の端子（データシート V1.8 表 2-1）: PB3=1、PA5=2、PA6=3、PA7=4、PA0=5、PA1=6、PA2=7、PD0=8、PA3=9、PB0=10、PB1=11、PB2=12、PC0=13、PC1=14、PC2=15、PC3=16、VDD=17、PC4=18、PC5=19（RST 兼用）、PC6=20、PC7=21、PB4=22、PD1=23（SWIO）、PD2=24、PD3=25、PD4=26、PD5=27、PD6=28、PB5=29、PB6=30、PD7=31、PA4=32、VSS=露出パッド。実機で SPI の SCK を PC5 に出す試験が通ったことは [ログ](/okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md) に記録した。
+
 [^v005]: ch32v006-datasheet、PDF p.2、p.4、p.17、p.27。
 [^v007]: ch32v007-datasheet、型番表、Table 2-1。

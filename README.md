@@ -105,8 +105,10 @@ git submodule update --init externals/ch32fun
 | CH32V002F4P6 | 最初の移植・HIL試験対象 |
 | CH32V006F8P6 | 同一治具での差し替えとデバイス差分の検証対象 |
 | CH32V004F6U1 | QFN20 開発ボードの検証対象 |
+| CH32V005D6U6 | QFN12 開発ボードの検証対象（端子制約あり） |
+| CH32V007K8U6 | QFN32 開発ボードの検証対象（CMP を含む） |
 
-CH32V006K8U6（QFN32）は後続フェーズ、CH32V005 / CH32V007は実機を用意した後に検証します。型番やデータシートの版による差異もあるため、対象部品の刻印と対応資料を照合してから仕様を確定します。
+CH32V006K8U6（QFN32）は後続フェーズです。型番やデータシートの版による差異もあるため、対象部品の刻印と対応資料を照合してから仕様を確定します。
 
 ## 検証環境の構想
 
@@ -141,11 +143,12 @@ CH32V002F4P6 と CH32V006F8P6 は、同じアプリケーションソース `sam
 | --- | --- | --- |
 | CH32V002F4P6 | 全必須 HIL 合格（機能確認のみ） | [hil/matrix_ch32v002.json](hil/matrix_ch32v002.json)、[再現手順](hardware/ch32v002-reproduction.md) |
 | CH32V004F6U1 | ch32fun 共通サンプルの機能観測に成功 | [マトリクス](hil/matrix_ch32v004.json)、[配線と再現手順](hardware/ch32v004-reproduction.md)、[実験ログ](okf/log/2026-12-20-1056-ch32v004-identification.md) |
-| CH32V005D6U6 | ch32fun の blink_and_read のみ機能観測に成功（他は未検証。QFN12 の端子制約あり） | [マトリクス](hil/matrix_ch32v005.json)、[配線案](hardware/ch32v005-reproduction.md)、[実験ログ](okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md) |
+| CH32V005D6U6 | ch32fun の共通サンプルの機能観測に成功（tim3・tkey は V005 に機能なし、SPI は端子制約で不可。PD1 の SWIO 共用とその対策あり） | [マトリクス](hil/matrix_ch32v005.json)、[配線案](hardware/ch32v005-reproduction.md)、[実験ログ](okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md) |
+| CH32V007K8U6 | ch32fun の共通サンプルと CMP の機能観測に成功（V006 との共通試験、USART2・TIM3・OPA・TKEY、CMP1 の遷移と TIM1 ブレーク） | [マトリクス](hil/matrix_ch32v007.json)、[配線案](hardware/ch32v007-reproduction.md)、[実験ログ](okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md) |
 | CH32V006F8P6 | 全必須 HIL 合格（機能確認のみ） | [hil/matrix_ch32v006.json](hil/matrix_ch32v006.json)、[再現手順](hardware/ch32v006-reproduction.md)、[実測ログ](okf/log/2026-11-08-1335-ch32v006-hil.md) |
 
 - CH32V004 の Arduino 1.0.7 と WCH SDK の結果は [Arduino マトリクス](hil/matrix_ch32v004_arduino.json)、[WCH SDK マトリクス](hil/matrix_ch32v004_wch.json)、[作業ログ](okf/log/2026-12-20-1120-ch32v004-arduino-wch.md) に記録する。
-- ディレクトリ名の `00x` は共通配置の名前で、CH32V005 / CH32V007 や他パッケージ（QFN など）への対応表明ではありません。実機で確認したのは上の 3 型番です。
+- ディレクトリ名の `00x` は共通配置の名前で、CH32V005 / CH32V007 や他パッケージ（QFN など）への対応表明ではありません。実機で確認したのは上の 5 型番です。
 - 旧 `samples_ch32v002_ch32fun/` は `samples_ch32v00x_ch32fun/` に移動しました（過去のログとアーカイブには旧パスが残ります）。
 - 実行例: `./scripts/ch32fun.sh build ch32v006`、`make -C samples_ch32v00x_ch32fun/adc build PREFIX=riscv64-unknown-elf TARGET_MCU=CH32V006`、`uv run pytest --hil --hil-device ch32v006 --hil-framework ch32fun tests/hil --hil-port=/dev/serial/by-id/<PicoのID>`。
 - CH32V006F8P6 は、データシート V2.0 に F8P6 の記載がなく、F8P7 と同一ダイ（温度グレード違い）という**ユーザー申告に基づく仮定**で扱っています。識別領域の読取（`0x006`）と Flash 62 kB は F8P7 の記載と矛盾しませんでした（[ログ](okf/log/2026-11-08-1326-ch32v006-identifier-read.md)）。
