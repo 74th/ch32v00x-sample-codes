@@ -197,7 +197,7 @@
       "sample": "ws2812_spi",
       "class": "helper-verification",
       "peripheral": "spi",
-      "state": "not-ported",
+      "state": "hil-verified",
       "helpers": [
         "extralibs/ws2812b_dma_spi_led_driver.h"
       ],
@@ -205,7 +205,13 @@
         "ws2812-decode"
       ],
       "criteria": "Pico-decoded GRB bytes equal expected bytes with zero out-of-range pulses. Real LED emission and WS2812 timing compliance not verified",
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 観測に成功（SPI1 の MOSI=PC6 のみ使用、SCK・MISO なし）。詳細は証跡を参照。",
+      "hil_tests": [
+        "tests/hil/test_extralibs.py::test_ws2812_helper"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ]
     },
     {
       "class": "additional-not-in-book",

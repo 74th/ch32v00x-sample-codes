@@ -76,6 +76,15 @@
       "series_ohm": 1000,
       "kind": "digital",
       "shares_swio": true
+    },
+    "SPI_MOSI": {
+      "dut": "PC6",
+      "dut_physical": 8,
+      "pico_gpio": 7,
+      "pico_physical": 10,
+      "direction": "dut_to_pico",
+      "series_ohm": 1000,
+      "kind": "digital"
     }
   },
   "voltage": {

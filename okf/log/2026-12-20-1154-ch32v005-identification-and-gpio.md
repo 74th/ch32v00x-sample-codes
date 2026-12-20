@@ -78,3 +78,7 @@ VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)
 - **実装**: i2c_master・ssd1306_i2c の V005 分岐に「起動 2 s 後に SWCFG=100、周辺を SWRST で再初期化」を追加（2 s は書き込みの接続を受ける窓）。`Dut.power_cycle`（`minichlink -t` と 0.5 s 待ちを flash・readback・reset の前に実行）と `Device.sdi_off_samples` を追加し、該当デバイスの全試験で有効化（直前の試験が SDI を切ったまま終わることがあるため）。ホストのユニットテスト追加（24 passed in test_dut.py）。
 - **結果（15:47 JST 実行）**: `uv run pytest --hil --hil-device ch32v005 --hil-config hil/configs/ch32v005_i2c.json -rA tests/hil/test_i2c.py tests/hil/test_extralibs.py -k "not ws2812"` は **5 passed、1 xfailed**（i2c_slave・i2c_master（SCL 98.2 kHz、期待 100 kHz の窓内）・バスエラー観測・i2c_slave_helper・ssd1306_i2c 100 kHz。1 MHz の参考試験は既存どおり XFAIL）。
 - **残る制約**: SDI を切ったファームは電源断でしか書き換えられない。起動後 2 s 以内に接続する必要がある。I2C マスタ系ファームの SCL が SDI 無効後にのみ出力できるというのは、BUSY の挙動からの推定で、SDI のパッド占有を直接測ったものではない。
+
+## 追記: ws2812_spi（2026-12-20 15:53 JST 実行）
+
+ユーザー申告で PC6(8)→1 kΩ→GP7(10) を追加。HIL 設定の両方（UART モード・I2C モード）に `SPI_MOSI` を追加。`uv run pytest --hil --hil-device ch32v005 tests/hil/test_extralibs.py -k ws2812` は **1 passed**（SPI1 の MOSI のみ使用、build 1224 B）。ws2812_spi をマトリクスで hil-verified に更新。

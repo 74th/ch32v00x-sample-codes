@@ -33,6 +33,18 @@ uv run pytest --hil --hil-device ch32v006 --hil-framework ch32fun -m 'hil and gp
 
 DUT は一度に一つだけ接続する。CH32V003 と CH32V002 の差し替えは自動化外の手作業で、電源断（WCH-LinkE の 3.3 V 出力停止を含む）、交換、電圧確認、`./scripts/ch32fun.sh flash <device>` による検出確認の順に行う。手順は [配線資料](../hardware/wiring.md) を参照する。
 
+### CH32V005
+
+`--hil-device ch32v005` は CH32V005D6U6 QFN12 の ch32fun 対象。配線案と端子の制約は [配線と制約](../hardware/ch32v005-reproduction.md)、結果は [マトリクス](matrix_ch32v005.json) を参照する。QFN12 には PD2/PD5/PD6/PC1/PC2/PC5 がなく、SPI（MISO+SCK）は不可、TIM3 と TouchKey は V005 に存在しない。UART は USART1_RM=0010（TX=PD0、RX=PD1）、I2C は I2C_RM=001（SDA=PD0、SCL=PD1）で、**PD1 は LinkE の SWIO と共用**。UART と I2C は同じ PD0/PD1 を使うため、配線を UART モード（`hil/configs/ch32v005_gpio_blink.json`）と I2C モード（`--hil-config hil/configs/ch32v005_i2c.json`）で電源を切って差し替える。
+
+I2C マスタ系（`i2c_master`、`ssd1306_i2c`）は、SDI が有効なあいだ PD1 を駆動できないため、起動 2 s 後に `AFIO_PCFR1.SWCFG=100` で SDI を無効にする。無効後は通常の接続ができず、HIL は V005 の全段階の前に `minichlink -t`（電源断）を行い、続く通常接続で 3.3 V を戻して起動後 2 s 以内に接続する（`Dut.power_cycle`）。手動で書き込むときも同じ手順にする。
+
+```sh
+./scripts/ch32fun.sh flash ch32v005
+uv run pytest --hil --hil-device ch32v005 tests/hil/test_blink_and_read.py   # UART/ADC/PWM などは UART モード配線で
+uv run pytest --hil --hil-device ch32v005 --hil-config hil/configs/ch32v005_i2c.json tests/hil/test_i2c.py tests/hil/test_extralibs.py   # I2C モード配線で
+```
+
 ### CH32V004
 
 `--hil-device ch32v004` は CH32V004F6U1 QFN20 の ch32fun 対象。配線と検証結果は [再現手順](../hardware/ch32v004-reproduction.md) と [マトリクス](matrix_ch32v004.json) を参照する。書き込み前に対象を検出し識別値の上位 12 ビットが 0x004 であることを照合し、全量 readback を行う。Arduino と WCH はそれぞれ専用サンプルとマトリクスを使う。Arduino は core 1.0.7 を profile に固定し、WCH は対象用 SDK とリンカ設定を使う。Arduino I2C slave は部分読み出しで断続的に timeout、WCH IWDG は 3.5 秒の保持で reset を観測した。
