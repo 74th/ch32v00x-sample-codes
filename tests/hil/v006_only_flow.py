@@ -22,9 +22,20 @@ from ch32hil import judge, v006_only as v
 UART_GP, USART2_GP, PC0_GP = 9, 14, 5
 
 
+# USART2 and OPA also exist on CH32V005; TIM3 and TouchKey do not (datasheet V2.0 "CH32V005 no TouchKey,TIM3").
+_USART2_OPA_DEVICES = ("ch32v005", "ch32v006")
+# Pico GPIO that listens to USART2 TX: PD2 -> GP14 on CH32V006; PC4 -> GP15 (PWM_CH4 net) on CH32V005D6U6.
+_USART2_GPIO = {"ch32v005": 15}
+
+
 def only_v006(hil_device):
     if hil_device.name != "ch32v006":
-        pytest.skip("CH32V006-only peripheral (USART2/OPA/TIM3/TKEY are not on this device)")
+        pytest.skip("CH32V006-only peripheral (TIM3/TKEY are not on this device)")
+
+
+def usart2_or_opa_device(hil_device):
+    if hil_device.name not in _USART2_OPA_DEVICES:
+        pytest.skip("USART2/OPA exist only on CH32V005 and CH32V006")
 
 
 def _setup(request, hil_config, run, dut):
@@ -59,12 +70,13 @@ def run_tim3(request, hil_device, hil_config, hil_dut, new_run, prefix):
 
 
 def run_usart2(request, hil_device, hil_config, hil_dut, new_run, prefix):
-    only_v006(hil_device)
-    run = new_run(hil_device, "usart2", criteria="PD2 -> GP14: 'usart2 0123456789' repeated at 115200 8N1 (PIO capture, >= 2 times in 1.2 s)")
+    usart2_or_opa_device(hil_device)
+    gpio = _USART2_GPIO.get(hil_device.name, USART2_GP)
+    run = new_run(hil_device, "usart2", criteria=f"GP{gpio}: 'usart2 0123456789' repeated at 115200 8N1 (PIO capture, >= 2 times in 1.2 s)")
     port = _setup(request, hil_config, run, hil_dut("usart2"))
     try:
         run.phase("settle", sleep, 0.3)
-        res = run.phase("capture", captured, port.get("p"), "UART", USART2_GP, 115200, lambda client: sleep(1.2))
+        res = run.phase("capture", captured, port.get("p"), "UART", gpio, 115200, lambda client: sleep(1.2))
         if res is not None:
             run.meta["usart2"] = run.phase("check", v.judge_usart2, res[1])
     finally:
@@ -93,11 +105,14 @@ def _opa_capture(port, duty, settle_ms=500, timeout_ms=3000):
 OPA_TOL_PCT = 10.0
 # (gain, duty % list judged, duty % recorded only (output near the rail)); the RC filters the 10 kHz PWM to ~duty * 3.3 V
 OPA_CASES = {4: ([10, 20], [60]), 8: ([10], [40])}
+# CH32V005D6U6: the ADC reads PA2 about 0.42 V (~130 of 1023 counts) below the ideal RC level at every duty (measured 2026-12-20,
+# ADC sample: duty 10/20/50/80/90 % -> 0/76/382/689/791), so 10 % reads 0. Only the stimulus duties change; the out/in judgement is the same.
+OPA_CASES_BY_DEVICE = {"ch32v005": {4: ([20, 30], [60]), 8: ([20], [40])}}
 
 
 def run_opa(request, hil_device, hil_config, hil_dut, new_run, prefix, gain):
-    only_v006(hil_device)
-    judged, recorded = OPA_CASES[gain]
+    usart2_or_opa_device(hil_device)
+    judged, recorded = OPA_CASES_BY_DEVICE.get(hil_device.name, OPA_CASES)[gain]
     dut = dataclasses.replace(hil_dut("opa"), make_args=(f"EXTRA_CFLAGS=-DOPA_GAIN={gain}",))
     run = new_run(hil_device, "opa", variant=f"OPA_GAIN={gain}",
                   criteria=f"out/in (ADC_IN7 over ADC_IN0) median within the gain {gain} window; saturation recorded")

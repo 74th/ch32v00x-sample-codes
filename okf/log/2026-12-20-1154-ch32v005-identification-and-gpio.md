@@ -38,3 +38,12 @@ VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)
 ユーザー申告で PD0(3)→1 kΩ→GP9、PD1(10)←1 kΩ←GP8 を追加（PD1 は LinkE の SWIO にも接続したまま）。HIL 設定は `PD1` を既定で SWIO 予約として拒否していたため、`shares_swio: true` を明示した場合だけ許可する形に変更。wwdg サンプルに V005 分岐（TX=PD0）を追加。ホストの単体テストは 416 passed。
 
 `uv run pytest --hil --hil-device ch32v005 -q -s tests/hil/test_uart.py tests/hil/test_adc.py tests/hil/test_wwdg.py` は **5 passed**（uart エコー、adc、wwdg 3 モード）。各試験は build・flash・全量 readback を経ており、PD1 を USART1 RX に使い Pico と LinkE の両方が接続された状態で再書き込みが 3 回以上成功した（実測）。電源断を伴う手順（`-t`/`-3`）と、PD1 を出力に使う場合は未試験。
+
+## 追記: PWM・USART2・OPA（2026-12-20 14:22〜14:40 JST 頃。各 `date` の取得は 14:22 のみ）
+
+- **timer_pwm**: PD2 がないため TIM1 CH3（PC3→GP14）へ分岐。`tests/hil/test_pwm.py` が合格、周期 1002 µs、duty 250499 ppm（判定は 1 kHz・25 % の許容内）。
+- **usart2**: TX を PC4（USART2_RM=101）に出し、既存配線の PC4→GP15 で受信。`tests/hil/test_v006_only_ch32fun.py::test_usart2` が合格。USART1 のログは PD0（RM=0010）。
+- **opa**: 初回は duty 10 % で PA2 の ADC 読みが 0 になり失敗。`ADC_OBSERVE` を使った切り分けで、OPA を無効にしても同じ（in=0）で、duty 10/50/90 % のとき PA2 読み 0/1530/3167（12 bit）だった。adc サンプルでも duty 10/20/50/80/90 % で 0/76/382/689/791（10 bit 換算）で、**どの duty でも理想の RC レベルより約 0.42 V 低い**。原因は未切り分け（候補: 基板上の部品、PA2 の入力経路、Pico の駆動。他型番での同条件の読みは記録がなく比較できていない）。判定式は変えず、V005 の刺激 duty だけ 20/30 %（利得 8 は 20 %）に変更（`OPA_CASES_BY_DEVICE`）。結果: 利得 4 の out/in 中央値 3.92（duty 20）、3.95（duty 30）、利得 8 は 7.70（duty 20）。高入力は飽和（記録のみ）。
+- **tim3・tkey**: V005 に機能がないため excluded。
+- 3 本まとめて `uv run pytest --hil --hil-device ch32v005 tests/hil/test_pwm.py tests/hil/test_v006_only_ch32fun.py` は 4 passed、2 skipped（tim3・tkey）。
+- 診断用にサンプルを一時的に書き換えて実行したが、元に戻した（`git diff` で意図した V005 分岐のみ）。

@@ -14,8 +14,8 @@
  * The key values (0x45670123, 0xCDEF89AB) are ch32fun's OPA_KEY1/OPA_KEY2. CH32V002 has no OPA: the build stops with #error. */
 #include "ch32fun.h"
 
-#ifndef CH32V006
-#error "opa needs the OPA, which only the CH32V006 has (CH32V002 has none); build with TARGET_MCU=CH32V006"
+#if !defined(CH32V006) && !defined(CH32V005)
+#error "opa needs the OPA, which only the CH32V005/CH32V006 have (CH32V002 has none); build with TARGET_MCU=CH32V006 or CH32V005"
 #endif
 
 #ifndef OPA_GAIN
@@ -62,8 +62,15 @@ int main(void)
 {
     SystemInit();
     RCC->APB2PCENR |= RCC_APB2Periph_GPIOA | RCC_APB2Periph_GPIOD | RCC_APB2Periph_ADC1 | RCC_APB2Periph_USART1;
-    GPIOD->CFGLR &= ~((0xf << (4 * 5)) | (0xf << (4 * 4)));  /* PD4 analog (OPA output, ADC_IN7) */
-    GPIOD->CFGLR |= (GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 5);
+#if defined(CH32V005)
+    enum { TX_PIN = 0 }; /* CH32V005D6U6 has no PD5: USART1_RM=0010 puts TX on PD0 */
+    RCC->APB2PCENR |= RCC_APB2Periph_AFIO;
+    AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_USART1_RM) | AFIO_PCFR1_USART1_RM_1;
+#else
+    enum { TX_PIN = 5 };
+#endif
+    GPIOD->CFGLR &= ~((0xf << (4 * TX_PIN)) | (0xf << (4 * 4)));  /* PD4 analog (OPA output, ADC_IN7) */
+    GPIOD->CFGLR |= (GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * TX_PIN);
     GPIOA->CFGLR &= ~(0xf << (4 * 2));                       /* PA2 analog (OPA P0, ADC_IN0) */
     USART1->CTLR1 = USART_WordLength_8b | USART_Parity_No | USART_Mode_Tx;
     USART1->CTLR2 = USART_StopBits_1;

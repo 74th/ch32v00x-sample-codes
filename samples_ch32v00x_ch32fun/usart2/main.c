@@ -5,8 +5,8 @@
  * CH32V002 has no USART2: the build stops with #error. */
 #include "ch32fun.h"
 
-#ifndef CH32V006
-#error "usart2 needs USART2, which only the CH32V006 has (CH32V002 has none); build with TARGET_MCU=CH32V006"
+#if !defined(CH32V006) && !defined(CH32V005)
+#error "usart2 needs USART2, which only the CH32V005/CH32V006 have (CH32V002 has none); build with TARGET_MCU=CH32V006 or CH32V005"
 #endif
 
 #define BAUD 115200
@@ -28,16 +28,29 @@ int main(void)
 {
     SystemInit();
     RCC->APB2PCENR |= RCC_APB2Periph_GPIOD | RCC_APB2Periph_AFIO | RCC_APB2Periph_USART1 | RCC_USART2EN;
+#if defined(CH32V005)
+    /* CH32V005D6U6 (QFN12): no PD5/PD2. USART1 log on PD0 (USART1_RM=0010), USART2 TX on PC4 (USART2_RM=101: TX=PC4, RX=PD1 unused). */
+    RCC->APB2PCENR |= RCC_APB2Periph_GPIOC;
+    GPIOD->CFGLR &= ~(0xf << (4 * 0));
+    GPIOD->CFGLR |= (GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 0);
+    GPIOC->CFGLR &= ~(0xf << (4 * 4));
+    GPIOC->CFGLR |= (GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 4);
+    AFIO->PCFR1 = (AFIO->PCFR1 & ~(AFIO_PCFR1_USART2_RM | AFIO_PCFR1_USART1_RM)) | AFIO_PCFR1_USART1_RM_1
+                | AFIO_PCFR1_USART2_RM_0 | AFIO_PCFR1_USART2_RM_2;
+#define LOG_LINE "usart2 remap=5 tx=PC4 baud=115200\r\n"
+#else
     GPIOD->CFGLR &= ~((0xf << (4 * 5)) | (0xf << (4 * 2)));
     GPIOD->CFGLR |= ((GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 5)) | ((GPIO_Speed_10MHz | GPIO_CNF_OUT_PP_AF) << (4 * 2));
     AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_USART2_RM) | AFIO_PCFR1_USART2_RM_0 | AFIO_PCFR1_USART2_RM_1; /* 011 */
+#define LOG_LINE "usart2 remap=3 tx=PD2 baud=115200\r\n"
+#endif
 
     USART1->CTLR1 = USART_WordLength_8b | USART_Parity_No | USART_Mode_Tx;
     USART1->CTLR2 = USART_StopBits_1;
     USART1->CTLR3 = USART_HardwareFlowControl_None;
     USART1->BRR = (FUNCONF_SYSTEM_CORE_CLOCK + BAUD / 2) / BAUD;
     USART1->CTLR1 |= CTLR1_UE_Set;
-    for (const char *s = "usart2 remap=3 tx=PD2 baud=115200\r\n"; *s; ++s) put1(*s);
+    for (const char *s = LOG_LINE; *s; ++s) put1(*s);
 
     USART2->CTLR1 = USART_WordLength_8b | USART_Parity_No | USART_Mode_Tx;
     USART2->CTLR2 = USART_StopBits_1;
