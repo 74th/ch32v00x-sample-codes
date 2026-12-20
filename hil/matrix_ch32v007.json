@@ -6,8 +6,16 @@
       "sample": "blink_and_read",
       "class": "direct-port",
       "peripheral": "gpio",
-      "state": "build-only",
-      "note": "CH32V007K8U6 の GPIO 点滅・入力。実機の結果が出るまで build-only。"
+      "state": "hil-verified",
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "hil_tests": [
+        "tests/hil/test_blink_and_read.py::test_blink_and_read",
+        "tests/hil/test_blink_and_read.py::test_intentional_mismatch_cleanup",
+        "tests/hil/test_blink_and_read.py::test_button_input"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "sample": "gpio_input",
@@ -23,11 +31,17 @@
       "sample": "uart",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "uart",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "uart"
       ],
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "hil_tests": [
+        "tests/hil/test_uart.py::test_uart_echo"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "sample": "i2c_master",
@@ -63,41 +77,65 @@
       "sample": "timer_pwm",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "pwm",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "pulse-measure"
       ],
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "hil_tests": [
+        "tests/hil/test_pwm.py::test_pwm"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "sample": "adc",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "adc",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "adc-stimulus"
       ],
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "hil_tests": [
+        "tests/hil/test_adc.py::test_adc_functional"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "sample": "watchdog",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "watchdog",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "sequence-observe"
       ],
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "hil_tests": [
+        "tests/hil/test_watchdog.py::test_watchdog_reset"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "sample": "sleep_wake",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "sleep",
-      "state": "not-ported",
+      "state": "hil-verified",
       "requires": [
         "gpio-sample"
       ],
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "hil_tests": [
+        "tests/hil/test_watchdog.py::test_sleep_wake"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "sample": "i2c_slave_helper",
@@ -145,10 +183,16 @@
     {
       "class": "additional-not-in-book",
       "peripheral": "wwdg",
-      "state": "not-ported",
+      "state": "hil-verified",
       "sample": "wwdg",
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
-      "criteria": "UART(PD5, 115200): 起動時 cause=<要因> と wait。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "criteria": "UART(PD5, 115200): 起動時 cause=<要因> と wait。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）",
+      "hil_tests": [
+        "tests/hil/test_wwdg.py::test_wwdg"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "book_sample": null,
