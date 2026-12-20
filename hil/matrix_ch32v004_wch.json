@@ -1,0 +1,234 @@
+{
+  "device": "CH32V004F6U1",
+  "framework": "wch",
+  "baseline": "hil/matrix_wch.json",
+  "sdk": "openwch/ch32v002_004_005_006_007 a835ede9ff3e2dca2c6aa652809b85c9775475d2",
+  "entries": [
+    {
+      "book_sample": "blink_and_read-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "gpio",
+      "state": "hil-verified",
+      "sample": "blink_and_read",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_blink_and_read.py::test_wch_blink_and_read"
+      ],
+      "criteria": "PD5 UART 115200: init/start/loop 0/loop 1と連番; PC0 500/500 ms(±100 ms); PA1 low(GP12)で3 s停止、解放後に再開",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "uart-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "uart",
+      "state": "hil-verified",
+      "sample": "uart",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_uart.py::test_wch_uart_co2"
+      ],
+      "criteria": "Pico(9600 8N1)がセンサー役: 自己校正cmd一致→start; 読み出しcmd一致→既知フレームでCO2:  1234 ppm; checksum不正でinvalid checksum; 無応答でread timeout; uart_errors 0",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "adc-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "adc",
+      "state": "hil-verified",
+      "sample": "adc",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_adc.py::test_wch_adc"
+      ],
+      "criteria": "RC充放電: 未校正12ビット（0..4095）でHigh駆動>=2800/Low駆動<=1200、2チャネル独立; 10 msパルス累積3段が>=80ずつ増加; 外部基準なし; 追加(2026-11-09): SCL 周期を判定（期待値の−25〜+3 %、実測は−1.3〜−5.0 %）。Arduino/WCH は Serial/printf のログ値も判定（WCH i2c_master は従来どおり）。バスエラーは観測のみ（hil_tests_variants、確認済みに数えない）",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "adc_dma-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "adc-dma",
+      "state": "hil-verified",
+      "sample": "adc_dma",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_adc_dma.py::test_wch_adc_dma"
+      ],
+      "criteria": "静的: ADC_DMACmd/DMA_Init/DMA_Cmdあり・ADC_GetConversionValueなし; PA1=x/PA2=yの順序と更新を再起動なしで確認; 未校正12ビット（0..4095）で10 msパルス累積3段が>=80増; 外部基準なし",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "i2c_master-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "i2c",
+      "state": "hil-verified",
+      "sample": "i2c_master",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。 バス障害後の復旧は参考観測。",
+      "hil_tests": [
+        "tests/hil/wch/test_i2c_master.py::test_wch_i2c_master"
+      ],
+      "hil_tests_variants": [
+        "tests/hil/wch/test_i2c_master.py::test_wch_i2c_master_bus_error_observation"
+      ],
+      "criteria": "Pico=SHT31(0x44): 30a2,3041,2400+6B read(sent=6); 出力'Temperature: 24, Humidity: 50'一致; 0x45無反応; 周期4.8..6.0 s; 追加(2026-11-09): WCH は printf のレジスタ表示（reg[0x20]/reg[0x10]）を取引と同時に取り込んで判定",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "i2c_slave-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "i2c",
+      "state": "hil-verified",
+      "sample": "i2c_slave",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_i2c_slave.py::test_wch_i2c_slave"
+      ],
+      "criteria": "0x10 ACK/0x11 NACK; reg0x20=00102030; write0x10 aabbccdd読み戻し; 部分読み; repeated STARTで0x20/0x10/0x22を読む; 追加(2026-11-09): 周期を PIO 測定で判定（±3 %、duty は k/32 または固定値）。GPIO_PULSE の判定も維持",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "spi_master-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "spi",
+      "state": "hil-verified",
+      "sample": "spi_master",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_spi_master.py::test_wch_spi_master"
+      ],
+      "criteria": "Pico SPI slave mode0: reset frame先頭2Bがffff、CS lowが約400 ms後にhigh、read frame 0000が約1 s間隔; 返答f380/0c80に対しUARTがraw_int -400/400とtempを出力",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "pwm-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "pwm",
+      "state": "hil-verified",
+      "sample": "pwm",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_pwm.py::test_wch_pwm"
+      ],
+      "criteria": "周期9..12 us（nominal 10.67 us）、PD2のdutyが>=35 %にわたり3段階以上、PC4にランプ読みと常時High、分解不能読みは除外; 粗い・未校正",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "timer_blink-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "timer",
+      "state": "hil-verified",
+      "sample": "timer_blink",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_timer_blink.py::test_wch_timer_blink"
+      ],
+      "criteria": "tim1/tim2両構成をmake clean後に書き込み: PC0 500/500 ms(±100 ms); UARTイベント文言(1sec event/500ms event)×2以上; ELFでTIM1_UP=35/TIM2=38がベクタに入りmret",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "timer_dma-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "timer-dma",
+      "state": "hil-verified",
+      "sample": "timer_dma",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_timer_dma.py::test_wch_timer_dma"
+      ],
+      "criteria": "各ピンのHigh比率(300点,1.17 ms間隔): SEL1/SEL2/SEL4/SA/SD=0.75, SE/SG=0.5, SF=0.25 (±0.10)、静的ならず; 未観測: SB,SC,SEL3,SDP,表示器",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "watchdogtimer-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "watchdog",
+      "state": "hil-verified",
+      "sample": "watchdog",
+      "003_state": "hil-verified",
+      "note": "2000 ms 保持では reset を観測せず。LSI 範囲を考慮した 3500 ms 保持で IWDG reset を観測。絶対時間と LSI 周波数は未校正。",
+      "hil_tests": [
+        "tests/hil/wch/test_watchdog.py::test_wch_watchdog"
+      ],
+      "criteria": "PC0 の点滅と loop 継続、PA1 Low 1 秒で動作継続、Low 3500 ms 後に IWDG reset を観測。",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "sleep_mode_blink-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "sleep",
+      "state": "hil-verified",
+      "sample": "sleep_wake",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "hil_tests": [
+        "tests/hil/wch/test_sleep_wake.py::test_wch_sleep_wake"
+      ],
+      "criteria": "ELFにwfi; UART行がtim→awake→sleepの循環で32 Bに>=1.8 s; PC0半周期1.6..2.4 s; 消費電力は未測定",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": "standby_mode_blink-wch_sdk",
+      "class": "direct-port",
+      "peripheral": "standby",
+      "state": "hil-verified",
+      "sample": "standby_wake",
+      "003_state": "hil-verified",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。 AWU による復帰を観測。消費電流は未測定。",
+      "hil_tests": [
+        "tests/hil/wch/test_standby_wake.py::test_wch_standby_wake"
+      ],
+      "criteria": "wake3回のカウントが連番、間隔1.7..2.3 s、LED半周期1.6..2.4 s; 復旧: LinkE給電を入れ直しblinkを書き込み・検出・全量読み戻し",
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "wwdg",
+      "state": "hil-verified",
+      "sample": "wwdg",
+      "note": "CH32V004 で build・flash・全量 readback・Pico 機能観測に成功。",
+      "criteria": "UART(PD5, 115200): 起動時 cause=<要因>。MODE 0 は点が増え続けリセットされない; MODE 1 は点1個で cause=WWDG; MODE 2 は点9個で cause=WWDG（結果は各デバイスで別に観測）",
+      "hil_tests": [
+        "tests/hil/wch/test_wwdg.py::test_wch_wwdg"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1120-ch32v004-arduino-wch.md"
+      ]
+    }
+  ]
+}

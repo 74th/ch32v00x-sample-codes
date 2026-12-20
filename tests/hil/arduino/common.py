@@ -29,8 +29,10 @@ def _arduino_cli_version():
 
 def new_run(hil_device, sample, **extra):
     meta = {"sample": sample, "target": hil_device.target_mcu, "device": hil_device.name,
-            "framework": hil_device.framework, "core": CORE, "arduino_cli": _arduino_cli_version(),
-            "minichlink": str(MINICHLINK), "readback_policy": "required"}
+            "framework": hil_device.framework, "minichlink": str(MINICHLINK), "readback_policy": "required"}
+    if hil_device.framework == "arduino":
+        core = "WCH:ch32v 1.0.7 (official)" if hil_device.name == "ch32v004" else CORE
+        meta.update(core=core, arduino_cli=_arduino_cli_version())
     meta.update(evidence.toolchain_meta(hil_device, sample))
     meta.update(extra)
     return Run(meta=meta)

@@ -30,7 +30,8 @@ SAMPLE = "watchdog"
 # enough there. Pico's GPIO_DRIVE lasts at most 2000 ms, so longer holds are chained. The owner chose a longer hold for
 # CH32V006 (3 s requested); 3.5 s is used for margin (4/4 resets in the bracket runs). The reset cause is judged as on
 # the other devices: the reset-cause register reads IWDGRSTF after the watchdog reset on CH32V006 too.
-HOLD_RESET_MS = {"default": 2000, "ch32v006": 3500}
+# CH32V004 datasheet V1.7 lists LSI 90..172 kHz: reload 2000 / 128 can exceed 2 s.
+HOLD_RESET_MS = {"default": 2000, "ch32v004": 3500, "ch32v006": 3500}
 BUTTON_GP, LED1_GP = 12, 5
 LOOP = re.compile(rb"loop (\d+) cause=(\w+)\r\n")
 
@@ -62,8 +63,9 @@ def _loop_line(port, attempts=3):
 
 def test_wch_watchdog(request, hil_device, hil_config, hil_dut):   # noqa: C901
     dut = hil_dut(SAMPLE)
+    hold_ms = HOLD_RESET_MS.get(hil_device.name, HOLD_RESET_MS["default"])
     run = new_run(hil_device, SAMPLE, criteria="cause=other at start; blink 250/250 and counter rises; PA1 low 1 s: alive; "
-                                              "PA1 low 2 s: cause=IWDG and counter restarts; timeout ~1.6..2.5 s")
+                                              f"PA1 low {hold_ms} ms: cause=IWDG and counter restarts")
     port, out = {}, {}
     try:
         run.phase("pico_prepare", lambda: port.setdefault("p", find_port(request, hil_config)))
@@ -97,7 +99,6 @@ def test_wch_watchdog(request, hil_device, hil_config, hil_dut):   # noqa: C901
                 raise AssertionError(f"DUT restarted or stalled after a 1 s hold: before={before} after={short}")
         run.phase("check_alive_after_1s", alive)
         # 2000 ms without feeding: the watchdog must reset the chip
-        hold_ms = HOLD_RESET_MS.get(hil_device.name, HOLD_RESET_MS["default"])
         run.phase("hold_for_reset", _hold_low, p, hold_ms)
         reset = run.phase("loop_after_2s", _loop_line, p)
         out["after_2s"] = reset

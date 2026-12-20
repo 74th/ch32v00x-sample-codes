@@ -180,6 +180,7 @@ def test_arduino_i2c_master(request, hil_device, hil_config, hil_dut):
 SLAVE_KNOWN_INTERMITTENT = {
     "ch32v003": "official core 1.0.6: Wire slave intermittently holds SCL low (stuck in the EV handler)",
     "ch32v002": "official core 1.0.6: Wire slave intermittently holds SCL low (stuck in the EV handler)",
+    "ch32v004": "official core 1.0.7: partial I2C slave read timed out in four of five observations",
 }
 
 

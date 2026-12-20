@@ -44,7 +44,7 @@ def resolve(device: str = DEFAULT_DEVICE, sample: str = DEFAULT_SAMPLE) -> Path:
 
 
 TOOLS = ROOT / ".arduino/official/data/packages/WCH/tools/riscv-wch-gcc/15.2.0/bin/riscv32-wch-elf-"
-LAYOUT = {"ch32v003": (0x4000, 0x800), "ch32v002": (0x4000, 0x1000), "ch32v006": (0xF800, 0x2000)}   # (FLASH, RAM) bytes
+LAYOUT = {"ch32v003": (0x4000, 0x800), "ch32v002": (0x4000, 0x1000), "ch32v004": (0x8000, 0x1800), "ch32v006": (0xF800, 0x2000)}   # (FLASH, RAM) bytes
 
 
 def check_layout(map_text: str, device: str) -> list:

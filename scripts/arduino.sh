@@ -150,7 +150,7 @@ case "${1:-}" in
   compile)
     check_supplier "${2:-}"; [[ -n "${3:-}" ]] || usage; need_cli; s="$2"; sketch="$3"; shift 3
     echo "arduino-cli: $("$cli" version)"
-    echo "supplier: $s (pinned $(platform_of "$s"))"
+    echo "supplier: $s (default $(platform_of "$s"); sketch profile may select another version)"
     if [[ "$s" == official-git ]]; then
       echo "official-git revision: $(cat "$base/official-git/user/hardware/$official_git_vendor/ch32v/.revision" 2>/dev/null || echo missing)"
     fi

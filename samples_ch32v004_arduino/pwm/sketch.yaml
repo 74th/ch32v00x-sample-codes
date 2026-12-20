@@ -1,0 +1,7 @@
+profiles:
+  ch32v004:
+    fqbn: WCH:ch32v:CH32VM00X_EVT:pnum=CH32V006K8,clock=48MHz_HSI
+    platforms:
+      - platform: WCH:ch32v (1.0.7)
+        platform_index_url: https://github.com/openwch/board_manager_files/raw/main/package_ch32v_index.json
+default_profile: ch32v004
