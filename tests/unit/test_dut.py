@@ -138,3 +138,32 @@ def test_build_without_make_args_does_not_clean(tmp_path):
         return CmdResult(0, "")
     Dut(tmp_path, run=runner, minichlink=tmp_path / "mc", ready_timeout=0).build()
     assert len(calls) == 1 and "clean" not in calls[0]
+
+
+def test_power_cycle_precedes_each_stage_and_is_off_by_default(tmp_path):
+    calls = []
+
+    def runner(argv, t):
+        calls.append(argv[1:])
+        if argv[1:] == ["-t"]:
+            return CmdResult(0, "Found WCH Link\n")
+        (tmp_path / "readback.bin").write_bytes(b"\x01\x02\x03")
+        return CmdResult(0, "Detected CH32V003\n")
+    (tmp_path / "main.bin").write_bytes(b"\x01\x02\x03")
+    sleeps = []
+    plain = Dut(tmp_path, run=runner, minichlink=tmp_path / "mc", ready_timeout=0, sleep=sleeps.append)
+    plain.readback(tmp_path)
+    assert ["-t"] not in calls and not sleeps          # default: no power-off, no wait
+    calls.clear()
+    cycled = Dut(tmp_path, run=runner, minichlink=tmp_path / "mc", ready_timeout=0, sleep=sleeps.append, power_cycle=True)
+    cycled.readback(tmp_path)
+    assert calls[0] == ["-t"] and calls[1][0] == "-r"   # power off first (skips the SDI connection), then the normal command
+    assert sleeps == [0.5]
+
+
+def test_power_cycle_failure_stops_the_stage(tmp_path):
+    (tmp_path / "main.bin").write_bytes(b"\x01")
+    dut = Dut(tmp_path, run=lambda argv, t: CmdResult(1, ""), minichlink=tmp_path / "mc", ready_timeout=0,
+              sleep=lambda s: None, power_cycle=True)
+    with pytest.raises(DutError, match="power-off"):
+        dut.readback(tmp_path)

@@ -67,3 +67,14 @@ VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)
 - **試して効かなかったもの**: 20 ms 待ってから SWRST を繰り返す、GPIOC の PC1/PC2（QFN12 にない端子）をプルアップ入力にする、PD0/PD1 を GPIO で駆動して STOP を作る。いずれも BUSY は 1 のまま。
 - **未切り分け**: V004（PC1/PC2）で同じコードが通っていたため、V005 の PD0/PD1 リマップ、SWIO 共用（LinkE 接続）、チップ固有のどれが原因かは分からない。LinkE の SWIO を外した状態での確認は未実施。診断用の変更は元に戻した（コミット済みのソースと一致）。
 - 上記の診断ビルド（`-DI2C_DIAG` 相当の printf 追加）はコミットしていない。
+
+## 追記: I2C マスタの原因切り分けと解決（2026-12-20 15:16〜15:47 JST）
+
+- **ユーザー申告・実施**: PD1 を LinkE から外す、LinkE の USB と Pico の USB の抜き挿し（Pico は無応答になったため 2 回）、PD1 の再接続。Pico の無応答は `picotool reboot -f` では復旧せず、ユーザーの抜き挿しで復旧（原因未特定。どちらも Pico でエッジ取得 `CAPTURE_START EDGE` をした後、DUT 側の書き込みや電源操作が続いた後に起きた。前後関係のみで因果は未確認）。
+- **SWIO を外した状態の観測**: DUT マスタ（SDI 有効のまま）では SDA が Low に固定、SCL は変化なし（SDA/SCL のエッジ 0）。SWIO の接続は直接の原因ではない。
+- **仮説**: リセット後（SWCFG=0）は PD1 のパッドが SDI に占有され、I2C マスタが SCL を引けない（BUSY が立つ）。
+- **実験（実測）**: 起動 3 s 後に `AFIO_PCFR1.SWCFG=100` を書き、I2C を SWRST で再初期化した直後の `STAR2.BUSY` を PC0 へ出して Pico（GP5）で観測。PC0 を「BUSY で High」にした版は Low、「BUSY でない時 High」にした反転版は High。**SDI を無効にすると BUSY は 0**（SDI 有効時は PE 有効化後に BUSY=1）。
+- **電源断での再接続（実測）**: SDI が無効のファームでは通常接続が `link error`。`minichlink -t`（起動処理を飛ばして 3.3 V を切る）、1 s 待ち、通常接続（3.3 V 再投入を兼ねる）で 0.17 s 後に `Detected CH32V005`、識別値 0x00530620。`-3` は先に SDI 接続を試すので、電源断後の再投入には使えない。
+- **実装**: i2c_master・ssd1306_i2c の V005 分岐に「起動 2 s 後に SWCFG=100、周辺を SWRST で再初期化」を追加（2 s は書き込みの接続を受ける窓）。`Dut.power_cycle`（`minichlink -t` と 0.5 s 待ちを flash・readback・reset の前に実行）と `Device.sdi_off_samples` を追加し、該当デバイスの全試験で有効化（直前の試験が SDI を切ったまま終わることがあるため）。ホストのユニットテスト追加（24 passed in test_dut.py）。
+- **結果（15:47 JST 実行）**: `uv run pytest --hil --hil-device ch32v005 --hil-config hil/configs/ch32v005_i2c.json -rA tests/hil/test_i2c.py tests/hil/test_extralibs.py -k "not ws2812"` は **5 passed、1 xfailed**（i2c_slave・i2c_master（SCL 98.2 kHz、期待 100 kHz の窓内）・バスエラー観測・i2c_slave_helper・ssd1306_i2c 100 kHz。1 MHz の参考試験は既存どおり XFAIL）。
+- **残る制約**: SDI を切ったファームは電源断でしか書き換えられない。起動後 2 s 以内に接続する必要がある。I2C マスタ系ファームの SCL が SDI 無効後にのみ出力できるというのは、BUSY の挙動からの推定で、SDI のパッド占有を直接測ったものではない。

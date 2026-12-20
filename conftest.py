@@ -78,5 +78,6 @@ def hil_dut(request, hil_device, hil_config):
         request.node.user_properties.extend([("device", hil_device.name), ("framework", hil_device.framework)])
         print(f"HIL DEVICE: {hil_device.part} ({hil_device.name}); framework={hil_device.framework}; "
               f"sample={sample}; will BUILD, FLASH (overwrites DUT firmware) and READBACK")
-        return Dut(hil_device.sample_dir(sample), target=hil_device.name, framework=hil_device.framework)
+        return Dut(hil_device.sample_dir(sample), target=hil_device.name, framework=hil_device.framework,
+                   power_cycle=bool(hil_device.sdi_off_samples))  # a previous test may have left SDI off
     return make

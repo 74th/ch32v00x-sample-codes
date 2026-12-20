@@ -69,6 +69,22 @@ int main(void)
     I2C1->CTLR1 = I2C_CTLR1_PE;
     funPinMode(PC0, GPIO_Speed_10MHz | GPIO_CNF_OUT_PP);
     funDigitalWrite(PC0, FUN_LOW);
+#if defined(CH32V005)
+    /* PD1 (SCL) is also the SDI/SWIO pad. While SDI is enabled (SWCFG=0, the reset state) the I2C master came up with
+     * BUSY set and never produced START (observed 2026-12-20); with SWCFG=100 BUSY stays clear. So after a window in which
+     * the programmer can still connect, SDI is turned off and the peripheral is restarted. Only a power cycle restores SDI:
+     * flash with `minichlink -t` first, then a normal connection (see ch32hil/dut.py power_cycle). */
+#ifndef V005_SDI_WINDOW_MS
+#define V005_SDI_WINDOW_MS 2000
+#endif
+    Delay_Ms(V005_SDI_WINDOW_MS);
+    AFIO->PCFR1 |= AFIO_PCFR1_SWCFG_2; /* SWCFG=100: PD1 becomes a normal pin */
+    I2C1->CTLR1 = I2C_CTLR1_SWRST;
+    I2C1->CTLR1 = 0;
+    I2C1->CTLR2 = FUNCONF_SYSTEM_CORE_CLOCK / 1000000;
+    I2C1->CKCFGR = FUNCONF_SYSTEM_CORE_CLOCK / (2 * 100000);
+    I2C1->CTLR1 = I2C_CTLR1_PE;
+#endif
     while (1) {
         funDigitalWrite(PC0, xfer() ? FUN_HIGH : FUN_LOW);
         Delay_Ms(500);

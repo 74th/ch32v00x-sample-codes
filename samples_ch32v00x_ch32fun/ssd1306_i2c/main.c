@@ -42,6 +42,13 @@ int main()
 	AFIO->PCFR1 = (AFIO->PCFR1 & ~AFIO_PCFR1_I2C1_RM) | AFIO_PCFR1_I2C1_RM_0;
 	funPinMode(PD0, GPIO_CFGLR_OUT_10Mhz_AF_OD);
 	funPinMode(PD1, GPIO_CFGLR_OUT_10Mhz_AF_OD);
+	/* PD1 (SCL) is also the SDI pad: with SDI enabled the I2C master stays BUSY (observed 2026-12-20 on i2c_master). Turn SDI off after
+	 * a window in which the programmer can still connect and restart the peripheral; only a power cycle restores SDI. */
+	Delay_Ms(2000);
+	AFIO->PCFR1 |= AFIO_PCFR1_SWCFG_2;
+	I2C1->CTLR1 = I2C_CTLR1_SWRST;
+	I2C1->CTLR1 = 0;
+	ssd1306_i2c_setup();
 #endif
 #ifndef SSD1306_KEEP_HELPER_CLOCK
 	i2c_use_100khz();

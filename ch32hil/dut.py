@@ -112,10 +112,23 @@ class Dut:
     # Sample framework; `wch` samples build with the WCH GCC chosen by their own Makefile, so the
     # generic PREFIX (riscv64-unknown-elf, used by ch32fun/arduino builds) must not be passed.
     framework: str = "ch32fun"
+    # The sample turns SDI off (AFIO SWCFG=100) a fixed time after power-up, so the programmer cannot connect once it has.
+    # Before every programmer stage the DUT is powered down (`minichlink -t`, which skips the SDI connection) and the following
+    # normal connection re-enables 3.3 V and connects inside the sample's SDI window.
+    power_cycle: bool = False
+    power_off_wait: float = 0.5
 
     def __post_init__(self):
         devices.get(self.target)  # unknown device -> DeviceError before any programmer access
         self.chip_id = None
+
+    def _power_cycle(self, phase: str) -> None:
+        if not self.power_cycle:
+            return
+        r = self.run([str(self.minichlink), "-t"], self.timeout)
+        if r.returncode != 0 or "Found WCH Link" not in r.output:
+            raise DutError(phase, f"power-off before {phase} failed (exit {r.returncode})")
+        self.sleep(self.power_off_wait)
 
     @property
     def binary(self) -> Path:
@@ -189,6 +202,7 @@ class Dut:
     def flash(self) -> CmdResult:
         if not self.binary.is_file():
             raise DutError("flash", "build artifact missing")
+        self._power_cycle("flash")
         self.wait_ready("flash")
         self.verify_chip_id()
         r = self.run([str(self.minichlink), "-w", str(self.binary), "flash", "-b"], self.timeout)
@@ -197,6 +211,7 @@ class Dut:
 
     def readback(self, tmp: Path) -> None:
         size = self.binary.stat().st_size
+        self._power_cycle("readback")
         self.wait_ready("readback")
         out = tmp / "readback.bin"
         r = self.run([str(self.minichlink), "-r", str(out), "flash", str(size), "-b"], self.timeout)
@@ -208,6 +223,7 @@ class Dut:
 
     def reset(self, wait: bool = True) -> CmdResult:
         """Reset the DUT. Timing-sensitive callers pass wait=False after their own wait_ready()."""
+        self._power_cycle("reset")
         if wait:
             self.wait_ready("reset")
         r = self.run([str(self.minichlink), "-b"], self.timeout)

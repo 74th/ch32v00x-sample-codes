@@ -56,6 +56,9 @@ class Device:
     # application sources. A shared root is built once per target into build/<name>/ (see samples_*/target.mk).
     # None keeps the legacy layout samples_<name>_<framework>/ with the artifact directly in the sample directory.
     fun_root: str | None = None
+    # Samples that disable SDI on purpose (they need PD1 as a peripheral output). A device with any such sample is power-cycled
+    # before every programmer stage (see Dut.power_cycle), because the previous test may have left SDI off.
+    sdi_off_samples: tuple = ()
 
     @property
     def sample_root(self) -> Path:
@@ -99,7 +102,7 @@ DEVICES = {
                        fun_root=FUN_SHARED_ROOT),
     "ch32v005": Device("ch32v005", "CH32V005D6U6", "CH32V005", "CH32V005", 0x005, _V005_QFN12,
                        "hil/configs/ch32v005_gpio_blink.json", "hil/matrix_ch32v005.json",
-                       fun_root=FUN_SHARED_ROOT),
+                       fun_root=FUN_SHARED_ROOT, sdi_off_samples=("i2c_master", "ssd1306_i2c")),
     # Physical pins follow the CH32V006F8P7 TSSOP20 definition (identical to F4P6); F8P6 itself is unverified.
     "ch32v006": Device("ch32v006", "CH32V006F8P6", "CH32V006", "CH32V006", 0x006, _TSSOP20,
                        "hil/configs/ch32v006_gpio_blink.json", "hil/matrix_ch32v006.json",

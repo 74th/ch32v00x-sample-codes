@@ -47,13 +47,19 @@
       "sample": "i2c_master",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "i2c",
-      "state": "build-only",
+      "state": "hil-verified",
       "requires": [
         "i2c-slave"
       ],
-      "note": "CH32V005D6U6 では DUT をマスタにすると START が出ず失敗（I2C1->STAR2 の BUSY が PE 有効化後に立ったまま。2026-12-20、原因未特定）。詳細は証跡を参照。",
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 観測に成功（I2C は PD0=SDA、PD1=SCL、I2C_RM=001）。PD1 は SWIO と共用で、SDI が有効なあいだ DUT マスタは BUSY のまま START を出せないため、サンプルは起動 2 s 後に SWCFG=100 で SDI を無効にする。HIL は各段階の前に minichlink -t の電源断を行う。SSD1306 の主判定は 100 kHz、1 MHz は参考。詳細は証跡を参照。",
       "evidence": [
         "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ],
+      "hil_tests": [
+        "tests/hil/test_i2c.py::test_i2c_roles"
+      ],
+      "hil_tests_variants": [
+        "tests/hil/test_i2c.py::test_i2c_master_bus_error_observation"
       ]
     },
     {
@@ -170,7 +176,7 @@
       "sample": "ssd1306_i2c",
       "class": "helper-verification",
       "peripheral": "i2c",
-      "state": "build-only",
+      "state": "hil-verified",
       "helpers": [
         "extralibs/ssd1306_i2c.h",
         "extralibs/ssd1306.h"
@@ -179,9 +185,12 @@
         "ssd1306-emulation"
       ],
       "criteria": "Pico-reconstructed 128x64 frame buffer CRC equals host-generated expected CRC (100 kHz primary; 1 MHz helper default recorded separately). Real OLED display not verified",
-      "note": "CH32V005D6U6 では DUT をマスタにすると START が出ず失敗（I2C1->STAR2 の BUSY が PE 有効化後に立ったまま。2026-12-20、原因未特定）。詳細は証跡を参照。",
+      "note": "CH32V005D6U6 で build・flash・全量 readback・Pico 観測に成功（I2C は PD0=SDA、PD1=SCL、I2C_RM=001）。PD1 は SWIO と共用で、SDI が有効なあいだ DUT マスタは BUSY のまま START を出せないため、サンプルは起動 2 s 後に SWCFG=100 で SDI を無効にする。HIL は各段階の前に minichlink -t の電源断を行う。SSD1306 の主判定は 100 kHz、1 MHz は参考。詳細は証跡を参照。",
       "evidence": [
         "okf/log/2026-12-20-1154-ch32v005-identification-and-gpio.md"
+      ],
+      "hil_tests": [
+        "tests/hil/test_extralibs.py::test_ssd1306_helper"
       ]
     },
     {
