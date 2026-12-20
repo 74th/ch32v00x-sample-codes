@@ -55,3 +55,15 @@ VDD 電圧、基板型式、ヘッダ対応、PC0 の High 電圧。PWM(PC3/PC4)
 `uv run pytest --hil --hil-device ch32v005 --hil-config hil/configs/ch32v005_i2c.json tests/hil/test_i2c.py tests/hil/test_extralibs.py -k "not ws2812"` は 4 failed、1 passed、1 xfailed。失敗は `I2C bus_conflict`（アイドル SDA が Low または arbitration 不一致）と、スレーブの `TIMEOUT`、SSD1306 の frames=0。
 
 切り分け（blink を書いた状態、`GPIO_SAMPLE` 20 点）: GP10(SDA/PD0)=すべて 0、GP11(SCL/PD1)=すべて 1、未接続の GP9・GP8=すべて 0。SDA が Low のままなのでプルアップの欠落または PD0 が Low に引かれている可能性がある。SCL が High なのは、プルアップのほか LinkE の SWIO の駆動でも説明できる。原因は未確定で、ユーザーに配線の確認を依頼する。
+
+## 追記: I2C モード（プルアップ追加後、2026-12-20 15:05〜15:11 JST 実行）
+
+- ユーザー申告で、PD0・PD1 に 4.7 kΩ のプルアップを追加。再測定でアイドルの GP10(SDA)・GP11(SCL) がともに 1（`GPIO_SAMPLE` 20 点）。
+- `uv run pytest --hil --hil-device ch32v005 --hil-config hil/configs/ch32v005_i2c.json -rA tests/hil/test_i2c.py tests/hil/test_extralibs.py -k "not ws2812"`: **3 passed、2 failed、1 xfailed**。
+  - PASSED: `test_i2c_roles[i2c_slave-_i2c_master]`（DUT スレーブ、Pico マスタ）、`test_extralibs_helper[i2c_slave_helper-…]`、`test_i2c_master_bus_error_observation`（この試験が DUT マスタの動作をどこまで要求するかは未確認）。
+  - FAILED: `test_i2c_roles[i2c_master-_i2c_slave]`（`TIMEOUT received=0`）、`test_ssd1306_helper[100khz]`（frames=0）。
+  - XFAIL: SSD1306 helper 1 MHz（既存の参考試験）。
+- **DUT マスタの失敗の切り分け（実測）**: SDA・SCL の `CAPTURE_START EDGE` で 1.3 s エッジ 0（START が出ていない）。SDI printf（`minichlink -T`）で `I2C1->STAR2=0x0002`（BUSY）が PE 有効化後に立ち、`STAR1=0`（SB が立たない）。PE を切ると BUSY=0。PD0/PD1 の入力レベルは 1（両方 High）。
+- **試して効かなかったもの**: 20 ms 待ってから SWRST を繰り返す、GPIOC の PC1/PC2（QFN12 にない端子）をプルアップ入力にする、PD0/PD1 を GPIO で駆動して STOP を作る。いずれも BUSY は 1 のまま。
+- **未切り分け**: V004（PC1/PC2）で同じコードが通っていたため、V005 の PD0/PD1 リマップ、SWIO 共用（LinkE 接続）、チップ固有のどれが原因かは分からない。LinkE の SWIO を外した状態での確認は未実施。診断用の変更は元に戻した（コミット済みのソースと一致）。
+- 上記の診断ビルド（`-DI2C_DIAG` 相当の printf 追加）はコミットしていない。
