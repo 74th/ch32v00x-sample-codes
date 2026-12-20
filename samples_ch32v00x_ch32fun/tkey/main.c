@@ -9,7 +9,7 @@
  * IDATAR1/RDATAR starts the TKEY conversion (a SWSTART in a first version of this sample made both channels read 0). CH32V002 has no TKEY: the build stops with #error. */
 #include "ch32fun.h"
 
-#ifndef CH32V006
+#if !defined(CH32V006) && !defined(CH32V007)
 #error "tkey needs the touch key, which only the CH32V006 has (CH32V002 has none); build with TARGET_MCU=CH32V006"
 #endif
 

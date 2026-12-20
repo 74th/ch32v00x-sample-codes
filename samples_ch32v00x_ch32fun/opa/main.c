@@ -14,7 +14,7 @@
  * The key values (0x45670123, 0xCDEF89AB) are ch32fun's OPA_KEY1/OPA_KEY2. CH32V002 has no OPA: the build stops with #error. */
 #include "ch32fun.h"
 
-#if !defined(CH32V006) && !defined(CH32V005)
+#if !defined(CH32V006) && !defined(CH32V005) && !defined(CH32V007)
 #error "opa needs the OPA, which only the CH32V005/CH32V006 have (CH32V002 has none); build with TARGET_MCU=CH32V006 or CH32V005"
 #endif
 

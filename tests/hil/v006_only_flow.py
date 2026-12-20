@@ -23,19 +23,19 @@ UART_GP, USART2_GP, PC0_GP = 9, 14, 5
 
 
 # USART2 and OPA also exist on CH32V005; TIM3 and TouchKey do not (datasheet V2.0 "CH32V005 no TouchKey,TIM3").
-_USART2_OPA_DEVICES = ("ch32v005", "ch32v006")
+_USART2_OPA_DEVICES = ("ch32v005", "ch32v006", "ch32v007")
 # Pico GPIO that listens to USART2 TX: PD2 -> GP14 on CH32V006; PC4 -> GP15 (PWM_CH4 net) on CH32V005D6U6.
 _USART2_GPIO = {"ch32v005": 15}
 
 
 def only_v006(hil_device):
-    if hil_device.name != "ch32v006":
-        pytest.skip("CH32V006-only peripheral (TIM3/TKEY are not on this device)")
+    if hil_device.name not in ("ch32v006", "ch32v007"):
+        pytest.skip("CH32V006/CH32V007-only peripheral (TIM3/TKEY are not on this device)")
 
 
 def usart2_or_opa_device(hil_device):
     if hil_device.name not in _USART2_OPA_DEVICES:
-        pytest.skip("USART2/OPA exist only on CH32V005 and CH32V006")
+        pytest.skip("USART2/OPA exist only on CH32V005, CH32V006 and CH32V007")
 
 
 def _setup(request, hil_config, run, dut):

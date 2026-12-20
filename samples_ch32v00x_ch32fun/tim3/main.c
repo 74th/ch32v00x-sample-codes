@@ -12,7 +12,7 @@
  * CH32V002 has no TIM3: the build stops with #error. USART1 (PD5) prints one line at start. */
 #include "ch32fun.h"
 
-#ifndef CH32V006
+#if !defined(CH32V006) && !defined(CH32V007)
 #error "tim3 needs TIM3, which only the CH32V006 has (CH32V002 has none); build with TARGET_MCU=CH32V006"
 #endif
 

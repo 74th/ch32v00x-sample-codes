@@ -5,7 +5,7 @@
  * CH32V002 has no USART2: the build stops with #error. */
 #include "ch32fun.h"
 
-#if !defined(CH32V006) && !defined(CH32V005)
+#if !defined(CH32V006) && !defined(CH32V005) && !defined(CH32V007)
 #error "usart2 needs USART2, which only the CH32V005/CH32V006 have (CH32V002 has none); build with TARGET_MCU=CH32V006 or CH32V005"
 #endif
 

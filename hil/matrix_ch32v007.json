@@ -237,37 +237,61 @@
       "book_sample": null,
       "class": "additional-not-in-book",
       "peripheral": "usart2",
-      "state": "not-ported",
+      "state": "hil-verified",
       "sample": "usart2",
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
-      "criteria": "PD2→GP14 の PIO UART 受信で、固定文字列 'usart2 0123456789' が 1.2 s で 2 回以上届く"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "criteria": "PD2→GP14 の PIO UART 受信で、固定文字列 'usart2 0123456789' が 1.2 s で 2 回以上届く",
+      "hil_tests": [
+        "tests/hil/test_v006_only_ch32fun.py::test_usart2"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "book_sample": null,
       "class": "additional-not-in-book",
       "peripheral": "tim3",
-      "state": "not-ported",
+      "state": "hil-verified",
       "sample": "tim3",
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
-      "criteria": "PC0→GP5 のエッジ計測で 500 Hz ±3 %、duty 50 %（TIM3のCC3 DMA要求でPC0を反転）"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "criteria": "PC0→GP5 のエッジ計測で 500 Hz ±3 %、duty 50 %（TIM3のCC3 DMA要求でPC0を反転）",
+      "hil_tests": [
+        "tests/hil/test_v006_only_ch32fun.py::test_tim3"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "book_sample": null,
       "class": "additional-not-in-book",
       "peripheral": "opa",
-      "state": "not-ported",
+      "state": "hil-verified",
       "sample": "opa",
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
-      "criteria": "PGA 4倍・8倍で、ADC（PD4=ch7 / PA2=ch0）の出力÷入力の比の中央値が利得の ±10 %"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。",
+      "criteria": "PGA 4倍・8倍で、ADC（PD4=ch7 / PA2=ch0）の出力÷入力の比の中央値が利得の ±10 %",
+      "hil_tests": [
+        "tests/hil/test_v006_only_ch32fun.py::test_opa"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     },
     {
       "book_sample": null,
       "class": "additional-not-in-book",
       "peripheral": "tkey",
-      "state": "not-ported",
+      "state": "hil-verified",
       "sample": "tkey",
-      "note": "CH32V007K8U6 では未検証。他型番の結果は転記しない。",
-      "criteria": "参考観測: PD4（未配線）とPA2（10 kΩ＋1 µF）のTKEY値を記録（値に合否は付けない）"
+      "note": "CH32V007K8U6 で build・flash・全量 readback・Pico 観測に成功。他型番の結果は転記していない。 TKEY は参考記録で、値による合否はない。",
+      "criteria": "参考観測: PD4（未配線）とPA2（10 kΩ＋1 µF）のTKEY値を記録（値に合否は付けない）",
+      "hil_tests": [
+        "tests/hil/test_v006_only_ch32fun.py::test_tkey"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1635-ch32v007-identification-and-stage1.md"
+      ]
     }
   ]
 }

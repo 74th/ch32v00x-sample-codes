@@ -23,3 +23,9 @@
 - ユーザー申告で I2C（PC1/PC2 に pull-up）と SPI（PC5/PC6/PC7）を接続済み。`pytest --hil --hil-device ch32v007 tests/hil/test_i2c.py tests/hil/test_spi.py tests/hil/test_extralibs.py` は **7 passed、1 xfailed**。
 - 合格: i2c_slave、i2c_master（SCL 98.7 kHz、期待 100 kHz の窓内）、バスエラー観測、spi_master、i2c_slave_helper、ssd1306_i2c（100 kHz）、ws2812_spi。ssd1306 の 1 MHz は既存どおり参考の XFAIL。
 - PC5（RST 兼用）を SPI の SCK にしても、試験は通った。再起動で試験が失敗した形跡はなかったが、PC5 の RST 機能が既定でどう扱われるかを直接測ったものではない。
+
+## 追記: USART2・TIM3・OPA・TKEY（2026-12-20 16:39 JST 実行）
+- サンプルの V006 専用ガード（tim3、tkey、opa、usart2）に CH32V007 を追加。ソースの端子設定は V006 と同じ（USART2 TX=PD2→GP14、OPA 入力 PA2・出力 PD4、TIM3 の出力 PC0、ログ PD5）。データシート V1.8 の表 2-6 は表が崩れて USART2 の TX が PD2 か PD3 か読み切れなかったため、V006 と同じ設定で実機に流し、結果で確認した。
+- `pytest --hil --hil-device ch32v007 tests/hil/test_v006_only_ch32fun.py` は **5 passed**（test_tim3、test_usart2、test_opa[gain4]、test_opa[gain8]、test_tkey）。USART2 は PD2 に出ることが実測で確認できた。
+- TKEY は参考記録で、値による合否はない（合格は「サンプルが動作して値を記録できたこと」）。値の評価は未実施。
+- OPA は out/in の比で判定（電圧は校正していない）。
