@@ -11,10 +11,11 @@ ROOT = Path(__file__).resolve().parent.parent
 COMPILER = ROOT / ".arduino/official/data/packages/WCH/tools/riscv-wch-gcc/15.2.0/bin/riscv32-wch-elf-gcc"
 # Devices whose Arduino/WCH results go to <run-dir>/<device>/<framework>/<sample>/<variant>/. The older
 # devices keep the flat <run-dir>/<name>.json layout so existing commands and records stay valid.
-STRUCTURED_DEVICES = {"ch32v006"}
+STRUCTURED_DEVICES = {"ch32v004", "ch32v006"}
 SDK_REVISIONS = {
     "ch32v003": "openwch/ch32v003 4e1b7437ada5d3ae8831a6f4b811a6320e4e23c7",
     "ch32v002": "openwch/ch32v002_004_005_006_007 a835ede9ff3e2dca2c6aa652809b85c9775475d2",
+    "ch32v004": "openwch/ch32v002_004_005_006_007 a835ede9ff3e2dca2c6aa652809b85c9775475d2",
     "ch32v006": "openwch/ch32v002_004_005_006_007 a835ede9ff3e2dca2c6aa652809b85c9775475d2",
 }
 
@@ -68,7 +69,8 @@ def memory_layout(sample_dir: Path):
 def toolchain_meta(device: devices.Device, sample: str, root: Path = ROOT) -> dict:
     """Identification stored with every Arduino/WCH result (BIN hash and device come from Dut.metadata())."""
     sample_dir = device.sample_dir(sample)
-    meta = {"source_revision": source_revision(root), "compiler": compiler_version()}
+    compiler = Path("riscv64-unknown-elf-gcc") if device.framework == "ch32fun" else COMPILER
+    meta = {"source_revision": source_revision(root), "compiler": compiler_version(compiler)}
     if device.framework == "arduino":
         meta["fqbn"] = fqbn(sample_dir)
     elif device.framework == "wch":

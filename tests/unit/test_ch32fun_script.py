@@ -104,6 +104,33 @@ def test_ch32v002_ok_keeps_existing_behaviour_without_readback(tmp_path, artifac
     assert not any(line.startswith("-r") and "0x1ffff704" not in line for line in calls.splitlines())
 
 
+def test_ch32v004_requires_detection_identifier_and_full_readback(tmp_path, artifact):
+    r, calls = flash(tmp_path, artifact, "ch32v004", fake_id="20 06 41 00",
+                     fake_detect_id="Detected CH32V004", fake_detect_write="Detected CH32V004")
+    assert r.returncode == 0 and "READBACK MATCHED" in r.stdout
+    assert len(calls.splitlines()) == 3
+
+
+@pytest.mark.parametrize("env", [
+    {"fake_id": ID["v002"]},
+    {"fake_id": ""},
+    {"fake_detect_id": "Detected CH32V006"},
+    {"fake_detect_id": "No detected chip."},
+])
+def test_ch32v004_rejects_bad_detection_before_write(tmp_path, artifact, env):
+    settings = {"fake_id": "20 06 41 00", "fake_detect_id": "Detected CH32V004"}
+    settings.update(env)
+    result, calls = flash(tmp_path, artifact, "ch32v004", **settings)
+    assert result.returncode != 0 and not wrote(calls)
+
+
+def test_ch32v004_rejects_readback_mismatch(tmp_path, artifact):
+    result, _ = flash(tmp_path, artifact, "ch32v004", fake_id="20 06 41 00",
+                      fake_detect_id="Detected CH32V004", fake_detect_write="Detected CH32V004",
+                      fake_readback="differs")
+    assert result.returncode != 0 and "readback is not identical" in result.stderr
+
+
 def test_missing_artifact_is_refused_without_programmer_access(tmp_path):
     path = SAMPLE / "build/ch32v006/main.bin"
     backup = path.read_bytes() if path.exists() else None

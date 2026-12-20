@@ -18,6 +18,8 @@
 
 資料は WCH の [CH32V004 データシート](https://www.wch.cn/downloads/CH32V004DS0_PDF.html)、[CH32V005/006 データシート](https://www.wch-ic.com/downloads/CH32V006DS0_PDF.html)、[CH32V007 データシート](https://www.wch-ic.com/downloads/CH32V007DS0_PDF.html)、[CH32V00X リファレンスマニュアル](https://www.wch-ic.com/downloads/CH32V00XRM_PDF.html)を参照する。
 
+6. **CH32V004 の Arduino・WCH SDK を追加する。** 002 の各フレームワークのマトリクスとソースを基準に、004 専用配置と証跡を作る。Arduino は公式安定版 core 1.0.7 を新規 004 プロファイルに固定し、既存 1.0.6 の検証は維持する。004 のボード定義がない場合は VM00X 版のピン対応と Flash 32 KiB／RAM 6 KiB、スタック、ヒープを照合する。WCH SDK は維持済み SDK の出所を記録し、004 のマクロとリンカ設定を使う。検証は書き込み前の識別と全量 readback を経て、各フレームワークの既存判定で実施する。
+
 ## Risks / Trade-offs
 
 - QFN12 では既存試験に必要な端子を同時に引き出せない場合がある。試験単位で配線を選べるようにし、基板上で観測経路を組めない項目には理由を残す。

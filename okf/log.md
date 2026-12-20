@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-20
+* **Sources**: [V004 配線表とデータシート V1.9 の照合](log/2026-12-20-1145-ch32v004-wiring-datasheet-check.md)。全項目一致、リマップ不要。
+* **Sources**: [V004/V007 データシートと RM V1.6 の OKF 化](log/2026-12-20-1138-v004-v005-v007-datasheet-extraction.md)を記録した。資料確認のみ。CMP に出力反転ビットが見当たらない点を記録。
+
 ## 2026-11-08
 * **Regression**: [CH32V003のch32fun HIL回帰](log/2026-11-08-1400-ch32v003-regression.md)を記録した。14 passed、1 xfailed。
 * **Measurement**: [新配置からのCH32V006 HIL](log/2026-11-08-1354-ch32v006-hil-new-layout.md)を記録した。移動前と結果・成果物hashが一致。

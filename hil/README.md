@@ -33,6 +33,18 @@ uv run pytest --hil --hil-device ch32v006 --hil-framework ch32fun -m 'hil and gp
 
 DUT は一度に一つだけ接続する。CH32V003 と CH32V002 の差し替えは自動化外の手作業で、電源断（WCH-LinkE の 3.3 V 出力停止を含む）、交換、電圧確認、`./scripts/ch32fun.sh flash <device>` による検出確認の順に行う。手順は [配線資料](../hardware/wiring.md) を参照する。
 
+### CH32V004
+
+`--hil-device ch32v004` は CH32V004F6U1 QFN20 の ch32fun 対象。配線と検証結果は [再現手順](../hardware/ch32v004-reproduction.md) と [マトリクス](matrix_ch32v004.json) を参照する。書き込み前に対象を検出し識別値の上位 12 ビットが 0x004 であることを照合し、全量 readback を行う。Arduino と WCH はそれぞれ専用サンプルとマトリクスを使う。Arduino は core 1.0.7 を profile に固定し、WCH は対象用 SDK とリンカ設定を使う。Arduino I2C slave は部分読み出しで断続的に timeout、WCH IWDG は 3.5 秒の保持で reset を観測した。
+
+```sh
+./scripts/ch32fun.sh build ch32v004
+./scripts/ch32fun.sh flash ch32v004
+uv run pytest --hil --hil-device ch32v004 tests/hil/test_blink_and_read.py
+uv run pytest --hil --hil-device ch32v004 --hil-framework arduino tests/hil/arduino
+uv run pytest --hil --hil-device ch32v004 --hil-framework wch tests/hil/wch
+```
+
 ## サンプルのフレームワークの選択
 
 HIL で使うサンプルのフレームワークは `--hil-framework {ch32fun,arduino}` で選ぶ。既定は `ch32fun` で、指定しない既存コマンドの挙動と結果は変わらない。`arduino` を選ぶと `samples_<device>_arduino/` のサンプルと Arduino 用マトリクス（CH32V003 は [matrix_arduino.json](matrix_arduino.json)、CH32V002 は [matrix_ch32v002_arduino.json](matrix_ch32v002_arduino.json)）を使う。Arduino 用 HIL テストは `tests/hil/arduino/` にあり、マーカー `arduino` が付く。選択したフレームワークと一致しない HIL テストは理由付きで skip され、未対応のフレームワーク名は実機に触れる前にエラーで止まる。pytest の結果（`user_properties`）と Arduino テストの結果メタデータに `device` と `framework` を記録する。
@@ -40,7 +52,7 @@ HIL で使うサンプルのフレームワークは `--hil-framework {ch32fun,a
 Arduino サンプルのビルドは固定した arduino-cli と core だけを使う（`scripts/arduino.sh`。ホームの `~/.arduino15` や PATH 上の arduino-cli は使わない）。
 
 - arduino-cli 1.5.1（`./scripts/arduino.sh setup` が `.arduino/bin/` に取得し、チェックサムを照合する）
-- core: 公式 Board Manager 配布の `WCH:ch32v` 1.0.6（index `https://github.com/openwch/board_manager_files/raw/main/package_ch32v_index.json`、ツールチェーン riscv-wch-gcc 15.2.0）。各サンプルの `sketch.yaml` の profile で固定する。導入は `./scripts/arduino.sh core-install official`。
+- core: 公式 Board Manager 配布の `WCH:ch32v` 1.0.6（index `https://github.com/openwch/board_manager_files/raw/main/package_ch32v_index.json`、ツールチェーン riscv-wch-gcc 15.2.0）。CH32V004 は 1.0.7 を使い、各サンプルの `sketch.yaml` の profile で固定する。1.0.6 の導入は `./scripts/arduino.sh core-install official`。
 
 各サンプルの `make build` が `scripts/arduino.sh` で compile し、成果物を `main.bin` にコピーする。書き込みはフレームワークによらず `externals/ch32fun` の固定 minichlink だけで行い、ch32fun サンプルと同じ検出・識別領域・readback の確認を通す。core に同梱の書き込みツール（WCH 版 OpenOCD、`arduino-cli upload`）は使わない。
 

@@ -39,9 +39,12 @@ def problems(config, markdown):
 
 def main():
     from .devices import DEVICES
-    doc = (ROOT / 'hardware/wiring-proposal.md').read_text()
-    errors = [f'{d.name}: {e}' for d in DEVICES.values()
-              for e in problems(load(ROOT / d.default_config, d.name), doc)]
+    errors = []
+    for device in DEVICES.values():
+        doc_path = 'hardware/ch32v004-reproduction.md' if device.name == 'ch32v004' else 'hardware/wiring-proposal.md'
+        doc = (ROOT / doc_path).read_text()
+        errors.extend(f'{device.name}: {error}' for error in
+                      problems(load(ROOT / device.default_config, device.name), doc))
     if errors:
         for error in errors:
             print(error)

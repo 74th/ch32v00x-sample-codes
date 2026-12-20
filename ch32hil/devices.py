@@ -19,8 +19,14 @@ _TSSOP20 = {"PD4": 1, "PD5": 2, "PD6": 3, "PD7": 4, "PA1": 5, "PA2": 6, "PD0": 8
             "PC0": 10, "PC1": 11, "PC2": 12, "PC3": 13, "PC4": 14, "PC5": 15,
             "PC6": 16, "PC7": 17, "PD1": 18, "PD2": 19, "PD3": 20}
 
-# ch32fun application sources shared by CH32V002 and CH32V006 (formerly samples_ch32v002_ch32fun/). "00x" names the
-# shared layout, not support for untested devices: only CH32V002F4P6 and CH32V006F8P6 are verified.
+# CH32V004F6U1 QFN20, datasheet V1.7 table 2-1 (VSS=4, VDD=6).
+_V004_QFN20 = {"PD7": 1, "PA1": 2, "PA2": 3, "PD0": 5, "PC0": 7,
+               "PC1": 8, "PC2": 9, "PC3": 10, "PC4": 11, "PC5": 12,
+               "PC6": 13, "PC7": 14, "PD1": 15, "PD2": 16, "PD3": 17,
+               "PD4": 18, "PD5": 19, "PD6": 20}
+
+# ch32fun application sources shared by CH32V002, CH32V004 and CH32V006 (formerly
+# samples_ch32v002_ch32fun/). Other devices need their own build and hardware evidence.
 FUN_SHARED_ROOT = "samples_ch32v00x_ch32fun"
 
 # Matrix states for which a HIL test of the sample is skipped on that device.
@@ -84,6 +90,9 @@ DEVICES = {
     "ch32v002": Device("ch32v002", "CH32V002F4P6", "CH32V002", "CH32V002", 0x002, _TSSOP20,
                        "hil/configs/ch32v002_gpio_blink.json", "hil/matrix_ch32v002.json",
                        fun_root=FUN_SHARED_ROOT),
+    "ch32v004": Device("ch32v004", "CH32V004F6U1", "CH32V004", "CH32V004", 0x004, _V004_QFN20,
+                       "hil/configs/ch32v004_gpio_blink.json", "hil/matrix_ch32v004.json",
+                       fun_root=FUN_SHARED_ROOT),
     # Physical pins follow the CH32V006F8P7 TSSOP20 definition (identical to F4P6); F8P6 itself is unverified.
     "ch32v006": Device("ch32v006", "CH32V006F8P6", "CH32V006", "CH32V006", 0x006, _TSSOP20,
                        "hil/configs/ch32v006_gpio_blink.json", "hil/matrix_ch32v006.json",
@@ -94,8 +103,10 @@ BY_PART = {d.part: d for d in DEVICES.values()}
 FRAMEWORK_MATRICES = {
     ("ch32v003", "arduino"): "hil/matrix_arduino.json",
     ("ch32v002", "arduino"): "hil/matrix_ch32v002_arduino.json",
+    ("ch32v004", "arduino"): "hil/matrix_ch32v004_arduino.json",
     ("ch32v003", "wch"): "hil/matrix_wch.json",
     ("ch32v002", "wch"): "hil/matrix_ch32v002_wch.json",
+    ("ch32v004", "wch"): "hil/matrix_ch32v004_wch.json",
     ("ch32v006", "arduino"): "hil/matrix_ch32v006_arduino.json",
     ("ch32v006", "wch"): "hil/matrix_ch32v006_wch.json",
 }  # A (device, framework) pair missing here is rejected by get() before any hardware access.

@@ -67,5 +67,5 @@ def test_source_revision_marks_a_dirty_tree_and_compiler_reports_missing(tmp_pat
 
 
 def test_each_device_has_its_own_sdk_revision():
-    assert set(devices.DEVICES) <= set(evidence.SDK_REVISIONS)
+    assert {name for name, framework in devices.FRAMEWORK_MATRICES if framework == "wch"} <= set(evidence.SDK_REVISIONS)
     assert evidence.SDK_REVISIONS["ch32v003"] != evidence.SDK_REVISIONS["ch32v006"]

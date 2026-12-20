@@ -1,6 +1,6 @@
 # CH32V00x sample codes
 
-CH32V003向けに作成したサンプルコードを、CH32V002 / CH32V005 / CH32V006 / CH32V007へ移植し、実機で再現可能な形に整備するプロジェクトです。
+CH32V003向けに作成したサンプルコードを、CH32V002 / CH32V004 / CH32V005 / CH32V006 / CH32V007へ移植し、実機で再現可能な形に整備するプロジェクトです。
 
 WCH公式SDKのGUI不要なCLIビルド例は [samples_ch32v003_wch](samples_ch32v003_wch/README.md) にあります。CH32V003でビルド・書き込み・読み戻し照合・PicoによるGPIO点滅観測を確認済みです。CH32V002 と CH32V006 の対応状況は後述の「WCH 公式 SDK のサンプルの検証状況」を参照してください。
 
@@ -96,7 +96,7 @@ git submodule update --init externals/ch32fun
 
 ## 対象範囲
 
-対象とするシリーズはCH32V002 / CH32V005 / CH32V006 / CH32V007です。ただし、実機の入手状況に合わせて段階的に進めます。
+対象とするシリーズはCH32V002 / CH32V004 / CH32V005 / CH32V006 / CH32V007です。ただし、実機の入手状況に合わせて段階的に進めます。
 
 当面は次のTSSOP20デバイスを優先します。
 
@@ -104,6 +104,7 @@ git submodule update --init externals/ch32fun
 | --- | --- |
 | CH32V002F4P6 | 最初の移植・HIL試験対象 |
 | CH32V006F8P6 | 同一治具での差し替えとデバイス差分の検証対象 |
+| CH32V004F6U1 | QFN20 開発ボードの検証対象 |
 
 CH32V006K8U6（QFN32）は後続フェーズ、CH32V005 / CH32V007は実機を用意した後に検証します。型番やデータシートの版による差異もあるため、対象部品の刻印と対応資料を照合してから仕様を確定します。
 
@@ -132,16 +133,18 @@ CH32V003F4P6 の build → flash → measure をまとめた手順は [hardware/
 
 CH32V002F4P6 の差分と実機検証手順は [hardware/ch32v002-reproduction.md](hardware/ch32v002-reproduction.md) にあります。固定配線の Pico 治具で、CH32V003 と同じ HIL（機能確認のみ。既存 11 件と、下記の helper 検証 3 件＋参考の xfail 1 件）を `--hil-device ch32v002` で実行でき、2026-11-07 の実機で成功しています（状態は [hil/matrix_ch32v002.json](hil/matrix_ch32v002.json)）。
 
-### CH32V002 / CH32V006 の共通ソース（ch32fun）
+### CH32V002 / CH32V004 / CH32V006 の共通ソース（ch32fun）
 
-CH32V002F4P6 と CH32V006F8P6 は、同じアプリケーションソース `samples_ch32v00x_ch32fun/<sample>/`（12 サンプル）を、デバイスごとに別々に build して使います。**ソースを共有する**という意味で、バイナリは別物です（Flash/RAM が異なるため、`TARGET_MCU` ごとにリンクします）。成果物は `build/<ch32v002|ch32v006>/` に分かれます。CH32V003 は従来どおり `samples_ch32v003_ch32fun/` で別配置です。
+CH32V002F4P6 と CH32V006F8P6 は、同じアプリケーションソース `samples_ch32v00x_ch32fun/<sample>/`（12 サンプル）を、デバイスごとに別々に build して使います。**ソースを共有する**という意味で、バイナリは別物です（Flash/RAM が異なるため、`TARGET_MCU` ごとにリンクします）。CH32V004F6U1 も同じ共通サンプルを用います。成果物は `build/<ch32v002|ch32v004|ch32v006>/` に分かれます。CH32V003 は従来どおり `samples_ch32v003_ch32fun/` で別配置です。
 
 | デバイス | 状態 | 状態の詳細 |
 | --- | --- | --- |
 | CH32V002F4P6 | 全必須 HIL 合格（機能確認のみ） | [hil/matrix_ch32v002.json](hil/matrix_ch32v002.json)、[再現手順](hardware/ch32v002-reproduction.md) |
+| CH32V004F6U1 | ch32fun 共通サンプルの機能観測に成功 | [マトリクス](hil/matrix_ch32v004.json)、[配線と再現手順](hardware/ch32v004-reproduction.md)、[実験ログ](okf/log/2026-12-20-1056-ch32v004-identification.md) |
 | CH32V006F8P6 | 全必須 HIL 合格（機能確認のみ） | [hil/matrix_ch32v006.json](hil/matrix_ch32v006.json)、[再現手順](hardware/ch32v006-reproduction.md)、[実測ログ](okf/log/2026-11-08-1335-ch32v006-hil.md) |
 
-- ディレクトリ名の `00x` は共通配置の名前で、CH32V005 / CH32V007 や他パッケージ（QFN など）への対応表明ではありません。実機で確認したのは上の 2 型番だけです。
+- CH32V004 の Arduino 1.0.7 と WCH SDK の結果は [Arduino マトリクス](hil/matrix_ch32v004_arduino.json)、[WCH SDK マトリクス](hil/matrix_ch32v004_wch.json)、[作業ログ](okf/log/2026-12-20-1120-ch32v004-arduino-wch.md) に記録する。
+- ディレクトリ名の `00x` は共通配置の名前で、CH32V005 / CH32V007 や他パッケージ（QFN など）への対応表明ではありません。実機で確認したのは上の 3 型番です。
 - 旧 `samples_ch32v002_ch32fun/` は `samples_ch32v00x_ch32fun/` に移動しました（過去のログとアーカイブには旧パスが残ります）。
 - 実行例: `./scripts/ch32fun.sh build ch32v006`、`make -C samples_ch32v00x_ch32fun/adc build PREFIX=riscv64-unknown-elf TARGET_MCU=CH32V006`、`uv run pytest --hil --hil-device ch32v006 --hil-framework ch32fun tests/hil --hil-port=/dev/serial/by-id/<PicoのID>`。
 - CH32V006F8P6 は、データシート V2.0 に F8P6 の記載がなく、F8P7 と同一ダイ（温度グレード違い）という**ユーザー申告に基づく仮定**で扱っています。識別領域の読取（`0x006`）と Flash 62 kB は F8P7 の記載と矛盾しませんでした（[ログ](okf/log/2026-11-08-1326-ch32v006-identifier-read.md)）。

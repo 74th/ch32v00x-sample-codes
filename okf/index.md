@@ -17,11 +17,13 @@ CH32V003向けサンプルをCH32V002 / CH32V005 / CH32V006 / CH32V007へ移植�
 # デバイス
 
 * [CH32V006 TSSOP20品の型番（F8P6とF8P7）](devices/ch32v006-tssop20-part-number.md) - 手持ちのF8P6が、現行データシートV2.0に載っていない件
+* [CH32V004/005/007 の型番とパッケージ](devices/ch32v004-v005-v007-packages.md) - 検証3型番の資料上の仕様
 
 # 周辺機能
 
 * [GPIO](peripherals/gpio/) - GPIOレジスタのデバイス間差分
 * [CH32V006への再利用差分](peripherals/ch32v006-port-differences.md) - CH32V002用サンプル12件の資料照合と再利用判定（実機未確認）
+* [CH32V007 の CMP](peripherals/ch32v007-cmp.md) - CMP1/CMP2 の経路、TIM1 ブレーク、レジスタ（資料確認のみ）
 
 # 未確認事項
 

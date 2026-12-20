@@ -58,6 +58,17 @@ def test_ch32v002_selection():
     assert device.target_mcu == "CH32V002" and device.chip_id_type == 0x002
 
 
+@pytest.mark.parametrize("framework", ["arduino", "wch"])
+def test_ch32v004_framework_uses_its_own_config_and_artifacts(framework):
+    device, path, cfg = config.select("ch32v004", framework=framework)
+    assert cfg["dut"]["device"] == "CH32V004F6U1"
+    assert path == ROOT / "hil/configs/ch32v004_gpio_blink.json"
+    assert device.sample_root == ROOT / f"samples_ch32v004_{framework}"
+    assert device.matrix == f"hil/matrix_ch32v004_{framework}.json"
+    assert device.artifact(device.sample_dir("blink_and_read")) == device.sample_dir("blink_and_read") / "main.bin"
+    assert device.chip_id_type == 0x004
+
+
 @pytest.mark.parametrize("device,cfg", [("ch32v002", "hil/configs/gpio_blink.json"),
                                         ("ch32v003", "hil/configs/ch32v002_gpio_blink.json")])
 def test_config_device_mismatch_is_rejected(device, cfg):
