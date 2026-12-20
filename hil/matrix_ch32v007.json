@@ -307,6 +307,21 @@
       "evidence": [
         "okf/log/2026-12-20-1721-ch32v007-cmp1.md"
       ]
+    },
+    {
+      "book_sample": null,
+      "class": "additional-not-in-book",
+      "peripheral": "cmp",
+      "state": "hil-verified",
+      "sample": "cmp_break",
+      "note": "CH32V007K8U6 の CMP1→TIM1 BKIN（BKIN_CFG=01、BKP=1、OSSI=1・OIS4=1、AOE=1）。基準より低い入力で PC4 の 1 kHz・25 % PWM が続き、高い入力で PC4 が約 2.0 s High に保持され、解除後に PWM が復帰することを Pico のエッジ取り込みで確認した。CMP2・OPA 経由のブレークと作動遅延は未確認。",
+      "criteria": "duty 20 % で PWM 継続、duty 80 % で PC4 が High に保持（約 2 s）され、解除後に 1 kHz・25 % の PWM が復帰する",
+      "hil_tests": [
+        "tests/hil/test_cmp_break.py::test_cmp1_tim1_break"
+      ],
+      "evidence": [
+        "okf/log/2026-12-20-1944-ch32v007-cmp1-tim1-break.md"
+      ]
     }
   ]
 }
