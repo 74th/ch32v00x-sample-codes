@@ -21,11 +21,11 @@
       "sample": "gpio_input",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "gpio-input",
-      "state": "not-ported",
+      "state": "excluded",
       "requires": [
         "gpio-drive"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "専用試験なし。GPIO 入力は blink_and_read の test_button_input（PA1 を Pico が駆動）で確認済み。他型番の結果は転記しない。"
     },
     {
       "sample": "uart",
@@ -82,11 +82,11 @@
       "sample": "spi_master",
       "class": "equivalent-standard-ch32fun",
       "peripheral": "spi",
-      "state": "not-ported",
+      "state": "excluded",
       "requires": [
         "spi-slave"
       ],
-      "note": "CH32V005D6U6 では未検証。QFN12 の端子制約と必要なリマップは hardware/ch32v005-reproduction.md を参照。他型番の結果は転記しない。"
+      "note": "CH32V005D6U6（QFN12）では SPI1 の MISO と SCK の組が端子にないため試験できない（RM V1.6 表 7-12 とデータシート V2.0 表 2-2 による。MOSI のみの ws2812_spi は別項目で合格）。実機で SPI の別リマップを試したものではない。"
     },
     {
       "sample": "timer_pwm",
